@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Clientes CAH</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f7f7f7;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    table {
+      width: auto;
+      table-layout: auto;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      margin-left: 0;
+    }
+    table, th, td {
+      border: 1px solid #ccc;
+    }
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th {
+      background-color: #f0f0f0;
+    }
+    .btn {
+      padding: 8px 12px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background-color: #0056b3;
+    }
+    .btn-print {
+      background-color: #28a745;
+    }
+    .btn-clear {
+      background-color: #ffc107;
+      margin-left: 10px;
+    }
+    .btn-eliminar {
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-eliminar:hover {
+      background-color: #c82333;
+    }
+    .btn-print:hover { background-color: #218838; }
+    .btn-clear:hover { background-color: #e0a800; }
+
+    .print-controls {
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      flex-wrap: wrap;
+    }
+    .print-controls label {
+      font-weight: bold;
+      color: #333;
+    }
+    .print-controls input[type="number"],
+    .print-controls input[type="checkbox"] {
+      margin: 0;
+    }
+    .print-controls span.unit {
+      font-weight: normal;
+      color: #555;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+    }
+    .modal-content {
+      background-color: white;
+      margin: 10% auto;
+      padding: 20px;
+      border-radius: 8px;
+      width: 80%;
+      max-width: 600px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .close {
+      font-size: 24px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .search-box {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    .result-item {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+    }
+    .result-item:hover {
+      background-color: #f0f0f0;
+    }
+    .manual-input {
+      margin-top: 10px;
+      padding: 8px;
+      background-color: #f9f9f9;
+      border: 1px dashed #ccc;
+      border-radius: 4px;
+      font-size: 14px;
+      color: #555;
+    }
+    .manual-input button {
+      margin-top: 5px;
+      padding: 6px 10px;
+      font-size: 14px;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      .print-area, .print-area * {
+        visibility: visible;
+      }
+      .print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
+        font-family: "Century", "Times New Roman", serif !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      table {
+        width: auto !important;
+        table-layout: auto !important;
+        border-collapse: collapse;
+        margin: 0;
+        border: 1px solid black;
+      }
+      thead {
+        display: none !important;
+      }
+      th, td {
+        border: 1px solid black;
+        font-family: "Century", "Times New Roman", serif !important;
+        white-space: nowrap;
+      }
+      .negrita-print td,
+      .negrita-print th {
+        font-weight: bold !important;
+      }
+      @page {
+        margin: 1.5cm;
+        size: landscape;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>📋 Gestión de Clientes CAH</h1>
+
+  <div class="no-print print-controls">
+    <label for="tamanoFuente">Tamaño fuente (pt):</label>
+    <input type="number" id="tamanoFuente" min="12" max="72" step="0.5" value="22">
+    <span class="unit">pt</span>
+
+    <label for="negritaImpresion" style="margin-left: 15px;">
+      <input type="checkbox" id="negritaImpresion"> Negrita en impresión
+    </label>
+  </div>
+
+  <div class="no-print" style="margin-bottom: 15px;">
+    <button id="abrirModal" class="btn">Buscar Cliente</button>
+    <button id="imprimirBtn" class="btn btn-print">🖨️ Imprimir / Guardar como PDF</button>
+    <button id="borrarTodoBtn" class="btn btn-clear">🗑️ Borrar todo</button>
+  </div>
+
+  <div class="print-area">
+    <table id="tablaClientes">
+      <thead>
+        <tr>
+          <th>Nombre del Cliente</th>
+          <th>Código</th>
+          <th class="no-print">Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Filas dinámicas -->
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal de búsqueda -->
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>🔍 Buscar Cliente</h2>
+      <span class="close">&times;</span>
+    </div>
+    <input type="text" id="buscador" class="search-box" placeholder="Buscar o escribir" />
+    <div id="resultados"></div>
+    <div id="manualInput" class="manual-input" style="display: none;">
+      <p><strong>¿Agregar manualmente?</strong></p>
+      <p><strong>Código:</strong> <span id="manualCodigo"></span></p>
+      <p><strong>Nombre:</strong> <span id="manualNombre"></span></p>
+      <button id="btnAgregarManual" class="btn">✅ Agregar a la tabla</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // === Esperar a que el DOM esté listo ===
+  document.addEventListener('DOMContentLoaded', () => {
+    try {
+      // === 1. Obtener elementos del DOM (con validación segura) ===
+      const modal = document.getElementById("modal");
+      const abrirModalBtn = document.getElementById("abrirModal");
+      const cerrarModalBtn = document.querySelector(".close");
+      const buscador = document.getElementById("buscador");
+      const resultadosDiv = document.getElementById("resultados");
+      const manualInputDiv = document.getElementById("manualInput");
+      const manualCodigoSpan = document.getElementById("manualCodigo");
+      const manualNombreSpan = document.getElementById("manualNombre");
+      const btnAgregarManual = document.getElementById("btnAgregarManual");
+      const tablaBody = document.querySelector("#tablaClientes tbody");
+      const imprimirBtn = document.getElementById("imprimirBtn");
+      const borrarTodoBtn = document.getElementById("borrarTodoBtn");
+      const tamanoFuenteInput = document.getElementById("tamanoFuente");
+      const negritaImpresion = document.getElementById("negritaImpresion");
+      const tabla = document.getElementById("tablaClientes");
+
+      if (!modal) {
+        console.error("❌ No se encontró el modal");
+        return;
+      }
+
+      // === 2. Cargar preferencias guardadas ===
+      function cargarPreferencias() {
+        try {
+          const tamaño = localStorage.getItem('tamanoFuenteImpresion');
+          if (tamaño && !isNaN(tamaño) && parseFloat(tamaño) >= 12) {
+            if (tamanoFuenteInput) tamanoFuenteInput.value = parseFloat(tamaño);
+          }
+
+          const negrita = localStorage.getItem('negritaImpresion');
+          if (negritaImpresion) {
+            negritaImpresion.checked = negrita === 'true';
+          }
+
+          if (tabla && negrita === 'true') {
+            tabla.classList.add('negrita-print');
+          } else if (tabla) {
+            tabla.classList.remove('negrita-print');
+          }
+        } catch (e) {
+          console.warn("No se pudieron cargar preferencias", e);
+        }
+      }
+
+      // === 3. Guardar preferencias automáticamente ===
+      function guardarPreferencias() {
+        try {
+          if (tamanoFuenteInput) {
+            const tamaño = tamanoFuenteInput.value.trim();
+            if (tamaño && !isNaN(tamaño) && parseFloat(tamaño) >= 12) {
+              localStorage.setItem('tamanoFuenteImpresion', parseFloat(tamaño));
+            }
+          }
+          if (negritaImpresion) {
+            localStorage.setItem('negritaImpresion', negritaImpresion.checked);
+          }
+        } catch (e) {
+          console.warn("No se pudieron guardar preferencias", e);
+        }
+      }
+
+      // Escuchar cambios solo si existen los elementos
+      if (tamanoFuenteInput) {
+        tamanoFuenteInput.addEventListener('change', guardarPreferencias);
+      }
+      if (negritaImpresion && tabla) {
+        negritaImpresion.addEventListener('change', () => {
+          if (negritaImpresion.checked) {
+            tabla.classList.add('negrita-print');
+          } else {
+            tabla.classList.remove('negrita-print');
+          }
+          guardarPreferencias();
+        });
+      }
+
+      // === 4. Estado global ===
+      let todosClientes = [];
+
+      // === 5. Cargar datos desde GitHub ===
+      async function cargarDatos() {
+        try {
+          const url = 'https://raw.githubusercontent.com/Dito84/QQWWBC/main/CAH?' + Date.now();
+          const respuesta = await fetch(url);
+
+          if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}: ${respuesta.statusText}`);
+
+          const texto = await respuesta.text();
+          if (!texto.trim()) throw new Error("El archivo CAH está vacío");
+
+          const lineas = texto.trim().split('\n').filter(l => l.trim());
+          if (lineas.length < 2) throw new Error("El archivo no tiene datos suficientes");
+
+          const desdeGitHub = [];
+          for (let i = 1; i < lineas.length; i++) {
+            const linea = lineas[i].trim();
+            if (!linea) continue;
+
+            const partes = linea.split(',');
+            if (partes.length < 2) continue;
+
+            let codigo = partes[0].trim().replace(/^"(.*)"$/, '$1');
+            let cliente = partes.slice(1).join(',').trim().replace(/^"(.*)"$/, '$1');
+
+            if (codigo && cliente) {
+              desdeGitHub.push({
+                codigo: codigo.toUpperCase(),
+                cliente: cliente.toUpperCase(),
+                origen: 'github'
+              });
+            }
+          }
+
+          let manuales = [];
+          try {
+            const guardados = JSON.parse(localStorage.getItem('clientesManuales')) || [];
+            manuales = guardados.map(c => ({
+              codigo: c.codigo?.toUpperCase(),
+              cliente: c.cliente?.toUpperCase(),
+              origen: 'manual'
+            }));
+          } catch (e) {
+            console.warn("localStorage vacío o inválido", e);
+          }
+
+          todosClientes = [...desdeGitHub, ...manuales];
+        } catch (error) {
+          console.error("❌ Error al cargar CAH:", error);
+          alert("No se pudo cargar la base. Usando solo datos manuales.");
+          try {
+            const manuales = JSON.parse(localStorage.getItem('clientesManuales')) || [];
+            todosClientes = manuales.map(c => ({
+              codigo: c.codigo?.toUpperCase(),
+              cliente: c.cliente?.toUpperCase(),
+              origen: 'manual'
+            }));
+          } catch (e) {
+            todosClientes = [];
+          }
+        }
+      }
+
+      // === 6. Guardar cliente manual ===
+      function guardarClienteManual(codigo, nombre) {
+        try {
+          const manuales = JSON.parse(localStorage.getItem('clientesManuales')) || [];
+          const yaExiste = manuales.some(c => c.codigo === codigo);
+          if (!yaExiste) {
+            manuales.push({
+              codigo: codigo.toUpperCase(),
+              cliente: nombre.toUpperCase(),
+              origen: 'manual'
+            });
+            localStorage.setItem('clientesManuales', JSON.stringify(manuales));
+          }
+        } catch (e) {
+          console.error("No se pudo guardar en localStorage", e);
+        }
+      }
+
+      // === 7. Búsqueda ===
+      function buscarClientes() {
+        if (!buscador || !resultadosDiv) return;
+
+        const terminoInput = (buscador.value || '').trim();
+        const termino = terminoInput.toLowerCase();
+
+        if (!terminoInput) {
+          resultadosDiv.innerHTML = "<p>Escribe para buscar...</p>";
+          if (manualInputDiv) manualInputDiv.style.display = 'none';
+          return;
+        }
+
+        // Intentar agregar manual
+        const match = terminoInput.match(/^(\d+)\s+(.+)$/);
+        if (match && manualInputDiv && manualCodigoSpan && manualNombreSpan) {
+          const codigo = match[1];
+          const nombre = match[2].trim();
+          manualCodigoSpan.textContent = codigo;
+          manualNombreSpan.textContent = nombre;
+          manualInputDiv.style.display = 'block';
+          resultadosDiv.innerHTML = "<p><em>No encontrado. ¿Agregar manualmente?</em></p>";
+          return;
+        }
+
+        const filtrados = todosClientes.filter(c =>
+          c.codigo.toLowerCase().includes(termino) ||
+          c.cliente.toLowerCase().includes(termino)
+        );
+
+        if (filtrados.length > 0) {
+          resultadosDiv.innerHTML = filtrados.map(c => `
+            <div class="result-item" data-codigo="${c.codigo}" data-cliente="${c.cliente}">
+              <strong>${c.codigo}</strong> - ${c.cliente} ${c.origen === 'manual' ? '<em style="color:#007bff; font-size:12px;">(manual)</em>' : ''}
+            </div>
+          `).join('');
+        } else {
+          resultadosDiv.innerHTML = "<p>No se encontraron resultados.</p>";
+        }
+
+        if (manualInputDiv) manualInputDiv.style.display = 'none';
+
+        document.querySelectorAll('.result-item').forEach(item => {
+          item.onclick = () => {
+            const codigo = item.getAttribute('data-codigo');
+            const cliente = item.getAttribute('data-cliente');
+            agregarClienteATabla(codigo, cliente);
+            modal.style.display = 'none';
+            limpiarModal();
+          };
+        });
+      }
+
+      // === 8. Agregar manual ===
+      if (btnAgregarManual && manualCodigoSpan && manualNombreSpan) {
+        btnAgregarManual.addEventListener('click', () => {
+          const codigo = manualCodigoSpan.textContent;
+          const nombre = manualNombreSpan.textContent;
+          if (codigo && nombre) {
+            agregarClienteATabla(codigo, nombre);
+            guardarClienteManual(codigo, nombre);
+            if (!todosClientes.some(c => c.codigo === codigo)) {
+              todosClientes.push({
+                codigo: codigo.toUpperCase(),
+                cliente: nombre.toUpperCase(),
+                origen: 'manual'
+              });
+            }
+            modal.style.display = 'none';
+            limpiarModal();
+          }
+        });
+      }
+
+      // === 9. Agregar a tabla ===
+      function agregarClienteATabla(codigo, cliente) {
+        if (!tablaBody) return;
+
+        const existe = Array.from(tablaBody.querySelectorAll('td:nth-child(2)')).some(td =>
+          td.textContent.trim() === `COD: ${codigo.toUpperCase()}`
+        );
+        if (existe) {
+          alert(`El cliente con código ${codigo.toUpperCase()} ya está en la tabla.`);
+          return;
+        }
+
+        const fila = document.createElement('tr');
+        fila.innerHTML = `
+          <td>${cliente.toUpperCase()}</td>
+          <td>COD: ${codigo.toUpperCase()}</td>
+          <td class="no-print" style="text-align: center;">
+            <button class="btn-eliminar">🗑️</button>
+          </td>
+        `;
+        tablaBody.appendChild(fila);
+
+        fila.querySelector('.btn-eliminar').addEventListener('click', () => {
+          if (confirm(`¿Eliminar al cliente "${cliente}"?`)) {
+            fila.remove();
+          }
+        });
+      }
+
+      // === 10. Limpiar modal ===
+      function limpiarModal() {
+        if (buscador) buscador.value = '';
+        if (resultadosDiv) resultadosDiv.innerHTML = '';
+        if (manualInputDiv) manualInputDiv.style.display = 'none';
+      }
+
+      // === 11. Eventos del modal (¡AHORA FUNCIONAN!) ===
+      if (abrirModalBtn) {
+        abrirModalBtn.addEventListener('click', () => {
+          modal.style.display = 'block';
+          setTimeout(() => {
+            if (buscador) buscador.focus();
+          }, 300);
+        });
+      }
+
+      if (cerrarModalBtn) {
+        cerrarModalBtn.addEventListener('click', () => {
+          modal.style.display = 'none';
+          limpiarModal();
+        });
+      }
+
+      if (buscador) {
+        buscador.addEventListener('input', buscarClientes);
+      }
+
+      window.addEventListener('click', (e) => {
+        if (modal && e.target === modal) {
+          modal.style.display = 'none';
+          limpiarModal();
+        }
+      });
+
+      // === 12. Imprimir ===
+      if (imprimirBtn) {
+        imprimirBtn.addEventListener('click', () => {
+          if (!tablaBody || tablaBody.children.length === 0) {
+            alert("No hay clientes para imprimir.");
+            return;
+          }
+          guardarPreferencias();
+
+          const tamaño = parseFloat(tamanoFuenteInput.value);
+          if (isNaN(tamaño) || tamaño < 8 || tamaño > 100) {
+            alert("Tamaño de fuente inválido.");
+            return;
+          }
+
+          const style = document.createElement('style');
+          style.innerHTML = `
+            @media print {
+              td, th {
+                font-size: ${tamaño}pt !important;
+                padding-top: 3px !important;
+                padding-bottom: 3px !important;
+                padding-left: ${Math.max(tamaño * 0.5, 12)}px !important;
+                padding-right: ${Math.max(tamaño * 0.5, 12)}px !important;
+              }
+            }
+          `;
+          document.head.appendChild(style);
+          window.print();
+          setTimeout(() => {
+            document.head.removeChild(style);
+          }, 100);
+        });
+      }
+
+      // === 13. Borrar todo ===
+      if (borrarTodoBtn) {
+        borrarTodoBtn.addEventListener('click', () => {
+          if (!tablaBody || tablaBody.children.length === 0) {
+            alert("No hay clientes para borrar.");
+            return;
+          }
+          if (confirm("¿Borrar todos?")) {
+            tablaBody.innerHTML = '';
+          }
+        });
+      }
+
+      // === 14. Inicialización ===
+      cargarPreferencias();
+      cargarDatos().catch(err => console.error("Error inicial:", err));
+
+    } catch (error) {
+      console.error("❌ Error crítico en el script:", error);
+      alert("Hubo un error al cargar la aplicación. Revisa la consola.");
+    }
+  });
+</script>
+</body>
+</html>

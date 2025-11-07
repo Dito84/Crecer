@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora Básica</title>
+  <link href="https://fonts.googleapis.com/css2?family=Digital+7&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    :root {
+      --primary-color: #3498db;
+      --primary-hover: #2980b9;
+      --dark-bg: #1a1a2e;
+      --card-bg: #16213e;
+      --text-primary: #f5f5f5;
+      --text-secondary: #b8bec5;
+      --accent: #e94560;
+      --success: #2ecc71;
+      --error: #e74c3c;
+      --warning: #f39c12;
+      --border-color: rgba(255, 255, 255, 0.1);
+      --display-bg: #0f3460;
+      --display-text: #00ff9d;
+      --display-shadow: rgba(0, 255, 157, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Roboto', sans-serif;
+    }
+    
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: var(--dark-bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    h1 {
+      text-align: center;
+      color: var(--text-primary);
+      margin-bottom: 30px;
+      font-weight: 600;
+      font-size: 2.2rem;
+      position: relative;
+      padding-bottom: 15px;
+    }
+    
+    h1:after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary-color), var(--accent));
+      border-radius: 3px;
+    }
+    
+    .calculator-container {
+      width: 100%;
+      max-width: 400px;
+      background-color: var(--card-bg);
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-color);
+      animation: slideUp 0.6s ease-out;
+    }
+    
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    
+    .display {
+      background: var(--display-bg);
+      color: var(--display-text);
+      padding: 15px;
+      font-family: 'Digital 7', 'Courier New', monospace;
+      font-size: 2.2em;
+      text-align: right;
+      border-radius: 8px;
+      box-shadow: inset 0 0 15px var(--display-shadow);
+      margin-bottom: 15px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      min-height: 40px;
+      max-height: 120px;
+      transition: all 0.3s ease;
+    }
+    
+    .display:focus {
+      outline: none;
+      box-shadow: inset 0 0 15px var(--display-shadow), 0 0 0 3px rgba(0, 255, 157, 0.2);
+    }
+    
+    #resultDisplay {
+      font-size: 2.4em;
+      font-weight: bold;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    
+    .btn-clear {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      background: linear-gradient(135deg, var(--error), #c0392b);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .btn-clear:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+    }
+    
+    .history {
+      margin-top: 25px;
+      background-color: var(--card-bg);
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-color);
+      animation: slideUp 0.8s ease-out;
+      width: 100%;
+      max-width: 400px;
+    }
+    
+    .history h3 {
+      margin-top: 0;
+      margin-bottom: 15px;
+      color: var(--text-primary);
+      font-weight: 600;
+      position: relative;
+      padding-bottom: 10px;
+    }
+    
+    .history h3:after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 50px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--primary-color), var(--accent));
+      border-radius: 2px;
+    }
+    
+    .date-filter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    
+    .date-filter label {
+      color: var(--text-secondary);
+      font-weight: 500;
+      font-size: 14px;
+    }
+    
+    input[type="date"] {
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      background-color: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      font-size: 14px;
+      transition: all 0.3s ease;
+      flex: 1;
+    }
+    
+    input[type="date"]:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      background-color: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+    
+    .history-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    
+    .history-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .history-list::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 3px;
+    }
+    
+    .history-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 3px;
+    }
+    
+    .history-list::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+    
+    .history-item {
+      padding: 10px 0;
+      font-size: 0.85em;
+      font-family: 'Courier New', Courier, monospace;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background-color 0.3s ease;
+    }
+    
+    .history-item:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+      padding-left: 5px;
+      padding-right: 5px;
+      border-radius: 5px;
+    }
+    
+    .history-time {
+      color: var(--text-secondary);
+      font-size: 0.8em;
+      min-width: 60px;
+    }
+    
+    .history-operation {
+      flex: 1;
+      text-align: right;
+      margin-left: 10px;
+    }
+    
+    .empty-history {
+      text-align: center;
+      color: var(--text-secondary);
+      font-style: italic;
+      padding: 20px 0;
+    }
+    
+    .keyboard-hint {
+      margin-top: 15px;
+      padding: 10px;
+      background-color: rgba(52, 152, 219, 0.1);
+      border-radius: 8px;
+      font-size: 0.85em;
+      color: var(--text-secondary);
+      text-align: center;
+      border-left: 3px solid var(--primary-color);
+    }
+    
+    .keyboard-hint i {
+      margin-right: 5px;
+      color: var(--primary-color);
+    }
+    
+    /* Responsive */
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+      
+      h1 {
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+      }
+      
+      .calculator-container, .history {
+        padding: 20px;
+      }
+      
+      .display {
+        font-size: 1.8em;
+      }
+      
+      #resultDisplay {
+        font-size: 2em;
+      }
+      
+      .history-item {
+        font-size: 0.8em;
+      }
+    }
+  </style>
+</head>
+<body>
+    
+  <div class="calculator-container">
+    <div class="display" id="inputDisplay" contenteditable="false"></div>
+    <div class="display" id="resultDisplay"></div>
+    <button class="btn-clear" onclick="clearAll()">
+      <i class="fas fa-trash-alt"></i> Borrar Todo
+    </button>
+    
+    <div class="keyboard-hint">
+      <i class="fas fa-keyboard"></i> 
+      Usa tu teclado: números, +, -, *, /, Enter para calcular, Escape para borrar
+    </div>
+  </div>
+  
+  <div class="history">
+    <h3><i class="fas fa-history"></i> Historial de Operaciones</h3>
+    <div class="date-filter">
+      <label for="fecha">Buscar por fecha:</label>
+      <input type="date" id="fecha" onchange="buscarPorFecha()">
+    </div>
+    <ul id="historial" class="history-list"></ul>
+  </div>
+  
+  <script>
+    let input = '';
+    const inputDisplay = document.getElementById('inputDisplay');
+    const resultDisplay = document.getElementById('resultDisplay');
+    
+    function formatearNumero(numero) {
+      return Number(numero).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    
+    function formatearExpresion(expresion) {
+      return expresion.replace(/\d+(\.\d+)?/g, match => {
+        return Number(match).toLocaleString('en-US');
+      });
+    }
+    
+    document.addEventListener('keydown', (e) => {
+      const key = e.key;
+      if (key === 'Escape') {
+        clearAll();
+      } else if (key === 'Enter') {
+        calcular();
+      } else if (/[0-9+\-*/.]/.test(key)) {
+        input += key;
+        actualizarDisplay();
+      } else if (key === 'Backspace') {
+        input = input.slice(0, -1);
+        actualizarDisplay();
+      }
+    });
+    
+    function calcular() {
+      if (!input) return;
+      try {
+        const operacionOriginal = input;
+        const resultado = eval(input);
+        const resultadoRedondeado = parseFloat(resultado.toFixed(2));
+        resultDisplay.textContent = formatearNumero(resultadoRedondeado);
+        input = resultadoRedondeado.toString();
+        actualizarDisplay();
+        guardarOperacion(operacionOriginal, resultadoRedondeado);
+        mostrarHistorial();
+      } catch (error) {
+        resultDisplay.textContent = 'Error';
+      }
+    }
+    
+    function clearAll() {
+      input = '';
+      actualizarDisplay();
+      resultDisplay.textContent = '';
+    }
+    
+    function actualizarDisplay() {
+      inputDisplay.textContent = formatearExpresion(input);
+      inputDisplay.scrollTop = inputDisplay.scrollHeight;
+    }
+    
+    function guardarOperacion(operacion, resultado) {
+      const fecha = new Date().toISOString();
+      const historial = JSON.parse(localStorage.getItem('historial') || '[]');
+      historial.push({ fecha, operacion, resultado });
+      localStorage.setItem('historial', JSON.stringify(historial));
+    }
+    
+    function mostrarHistorial(fechaFiltro = null) {
+      const historial = JSON.parse(localStorage.getItem('historial') || '[]');
+      const historialList = document.getElementById('historial');
+      historialList.innerHTML = '';
+      
+      if (!fechaFiltro) {
+        const today = new Date().toISOString().split('T')[0];
+        fechaFiltro = today;
+        document.getElementById('fecha').value = today;
+      }
+      
+      const operacionesFiltradas = historial.filter(op => op.fecha.startsWith(fechaFiltro));
+      
+      if (operacionesFiltradas.length === 0) {
+        historialList.innerHTML = '<li class="empty-history">No hay operaciones para esta fecha</li>';
+        return;
+      }
+      
+      operacionesFiltradas.forEach(op => {
+        const hora = new Date(op.fecha).toLocaleTimeString('es-ES', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        });
+        
+        const li = document.createElement('li');
+        li.className = 'history-item';
+        
+        const timeSpan = document.createElement('span');
+        timeSpan.className = 'history-time';
+        timeSpan.textContent = hora;
+        
+        const operationSpan = document.createElement('span');
+        operationSpan.className = 'history-operation';
+        operationSpan.textContent = `${formatearExpresion(op.operacion)} = ${formatearNumero(op.resultado)}`;
+        
+        li.appendChild(timeSpan);
+        li.appendChild(operationSpan);
+        historialList.appendChild(li);
+      });
+    }
+    
+    function buscarPorFecha() {
+      const fecha = document.getElementById('fecha').value;
+      mostrarHistorial(fecha);
+    }
+    
+    window.onload = () => {
+      mostrarHistorial();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard Especializado</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #a0a0a0 0%, #d3d3d3 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .container {
+      max-width: 800px;
+      width: 100%;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+    header {
+      background: #2c3e50;
+      color: white;
+      text-align: center;
+      padding: 30px 20px;
+      position: relative;
+    }
+    .back-button {
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      color: white;
+      font-size: 18px;
+      transition: all 0.3s ease;
+    }
+    .back-button:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-50%) rotate(360deg);
+    }
+    header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    header p {
+      font-size: 16px;
+      opacity: 0.9;
+      margin-bottom: 10px;
+    }
+    .last-update {
+      font-size: 14px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 6px 16px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-top: 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      padding: 30px;
+    }
+    .card {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 25px;
+      text-align: center;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      border-color: #a0a0a0;
+    }
+    .card h3 {
+      font-size: 20px;
+      color: #2c3e50;
+      margin-bottom: 12px;
+    }
+    .card p {
+      color: #666;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      color: #a0a0a0;
+    }
+    @media (max-width: 600px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      header h1 {
+        font-size: 24px;
+      }
+      .back-button {
+        left: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <button class="back-button" onclick="window.location.href='index.html'" aria-label="Volver al inicio">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+      <h1>🚀 Dashboard Especializado</h1>
+      <p>Herramientas seleccionadas</p>
+    </header>
+    <div class="grid">
+      <!-- 1. Banca Comunal -->
+      <div class="card" onclick="window.location.href='banca-comunal.html'">
+        <div class="icon">🏦</div>
+        <h3>Banca Comunal</h3>
+        <p>Rotulo Banca Comunal</p>
+      </div>
+      <!-- 2. Crédito Individual -->
+      <div class="card" onclick="window.location.href='cred-individual.html'">
+        <div class="icon">💳</div>
+        <h3>Crédito Individual</h3>
+        <p>Rotulos Credito Individual</p>
+      </div>
+      <!-- 3. Clientes CAH -->
+      <div class="card" onclick="window.location.href='cah.html'">
+        <div class="icon">📋</div>
+        <h3>Clientes CAH</h3>
+        <p>Rotulo CAH</p>
+      </div>
+      <!-- 4. Copiar Cordenadas -->
+      <div class="card" onclick="window.location.href='Consultas_Corde.html'">
+        <div class="icon">🔍</div>
+        <h3>Copiar Cordenadas</h3>
+        <p>Cordenadas Clientes</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

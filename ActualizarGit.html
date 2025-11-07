@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Actualizar Archivos en GitHub</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    button { padding: 8px 12px; background: #2ea44f; color: white; border: none; cursor: pointer; }
+    button:hover { background: #2c974b; }
+    #resultado { margin-top: 15px; }
+    #dateContainer { display: none; margin-top: 10px; }
+    .date-input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+    .retry-button { background: #0366d6; margin-left: 10px; }
+    .retry-button:hover { background: #0256cc; }
+  </style>
+</head>
+<body>
+
+  <h2>📤 Actualizar Archivo en GitHub</h2>
+
+  <p><strong>Selecciona un archivo CSV</strong> y elige cuál reemplazar en tu repositorio.</p>
+
+  <!-- Selector de archivo local -->
+  <input type="file" id="fileInput" accept=".csv" />
+  <br /><br />
+
+  <!-- Selector de archivo remoto en GitHub -->
+  <label for="filePathSelect"><strong>Archivo a actualizar:</strong></label>
+  <select id="filePathSelect">
+    <option value="BC">BC</option>
+    <option value="CAEDEC">CAEDEC</option>
+    <option value="CAH">CAH</option>
+    <option value="CI">CI</option>
+    <option value="CliBC.csv">CliBC.csv</option>
+    <option value="EstadoCartera">EstadoCartera</option>
+    <option value="Recuperaciones">Recuperaciones</option>
+    <option value="Date">Date</option>
+  </select>
+  
+  <!-- Contenedor para el selector de fecha (solo visible cuando se selecciona "Date") -->
+  <div id="dateContainer">
+    <br />
+    <label for="dateInput"><strong>Selecciona una fecha:</strong></label>
+    <input type="date" id="dateInput" class="date-input" />
+  </div>
+  
+  <br /><br />
+
+  <!-- Botón para subir -->
+  <button onclick="subirArchivo()">Actualizar en GitHub</button>
+
+  <!-- Resultado -->
+  <div id="resultado"></div>
+
+  <script>
+    // === CONFIGURACIÓN ===
+    // ⚠️ ADVERTENCIA: Este token NO debe publicarse
+    const token = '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';
+    const owner = 'Dito84';
+    const repo = 'QQWWBC';
+    const branch = 'main';
+
+    // === MANEJO DE VISIBILIDAD DEL SELECTOR DE FECHA ===
+    document.getElementById('filePathSelect').addEventListener('change', function() {
+      const dateContainer = document.getElementById('dateContainer');
+      if (this.value === 'Date') {
+        dateContainer.style.display = 'block';
+      } else {
+        dateContainer.style.display = 'none';
+      }
+    });
+
+    // === FUNCIÓN PARA OBTENER SHA ===
+    async function obtenerSHA(path) {
+      const urlGet = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+      
+      try {
+        const response = await fetch(urlGet, {
+          method: 'GET',
+          headers: {
+            'Authorization': `token ${token}`,
+            'Accept': 'application/vnd.github.v3+json'
+          }
+        });
+
+        if (response.status === 404) {
+          console.log(`El archivo ${path} no existe en el repositorio.`);
+          return null;
+        }
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(`HTTP ${response.status}: ${errorData.message}`);
+        }
+
+        const data = await response.json();
+        console.log('✅ SHA obtenido:', data.sha);
+        return data.sha;
+      } catch (error) {
+        console.error('Error al obtener SHA:', error);
+        throw error;
+      }
+    }
+
+    // === FUNCIÓN DE SUBIDA ===
+    async function subirArchivo() {
+      const fileInput = document.getElementById('fileInput');
+      const filePathSelect = document.getElementById('filePathSelect');
+      const dateInput = document.getElementById('dateInput');
+      const resultadoDiv = document.getElementById('resultado');
+
+      const path = filePathSelect.value; // Nombre exacto del archivo en GitHub (ej: "BC")
+      let contenidoBase64;
+
+      // Manejo especial para la opción "Date"
+      if (path === 'Date') {
+        // Validar que se haya seleccionado una fecha
+        if (!dateInput.value) {
+          resultadoDiv.innerHTML = '<p style="color: red;">❌ Por favor selecciona una fecha.</p>';
+          return;
+        }
+
+        // Manejar la fecha sin problemas de zona horaria
+        // El input type="date" devuelve formato YYYY-MM-DD
+        const [year, month, day] = dateInput.value.split('-');
+        const formattedDate = `${day}/${month}/${year}`;
+
+        // Crear contenido con la fecha formateada
+        contenidoBase64 = btoa(unescape(encodeURIComponent(formattedDate)));
+      } else {
+        // Validar archivo seleccionado para otras opciones
+        if (!fileInput.files[0]) {
+          resultadoDiv.innerHTML = '<p style="color: red;">❌ Por favor selecciona un archivo CSV.</p>';
+          return;
+        }
+
+        const archivo = fileInput.files[0];
+
+        // Leer archivo como texto
+        try {
+          const contenido = await archivo.text();
+          // Codificar en base64 (formato requerido por GitHub API)
+          contenidoBase64 = btoa(unescape(encodeURIComponent(contenido)));
+        } catch (error) {
+          resultadoDiv.innerHTML = '<p style="color: red;">❌ Error al leer el archivo local.</p>';
+          console.error(error);
+          return;
+        }
+      }
+
+      // === 1. OBTENER SHA DEL ARCHIVO ACTUAL ===
+      let sha;
+      try {
+        sha = await obtenerSHA(path);
+      } catch (error) {
+        resultadoDiv.innerHTML = `<p style="color: orange;">⚠️ No se pudo leer el archivo remoto: ${error.message}</p>`;
+        return;
+      }
+
+      // === 2. SUBIR NUEVO CONTENIDO ===
+      const urlPut = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+      const commitMessage = `Actualizar ${path} vía interfaz web`;
+
+      try {
+        const bodyData = {
+          message: commitMessage,
+          content: contenidoBase64,
+          branch: branch
+        };
+
+        // Si el archivo existe, incluir el SHA
+        if (sha) {
+          bodyData.sha = sha;
+        }
+
+        console.log('Enviando datos:', bodyData);
+
+        const putResponse = await fetch(urlPut, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `token ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(bodyData)
+        });
+
+        const result = await putResponse.json();
+
+        if (putResponse.ok) {
+          resultadoDiv.innerHTML = `
+            <p style="color: green;">
+              ✅ <strong>${path}</strong> ${sha ? 'actualizado' : 'creado'} correctamente en GitHub.<br>
+              <small>Commit: ${result.commit.sha}</small>
+            </p>`;
+        } else {
+          // Manejar específicamente el error de SHA mismatch
+          if (result.message && result.message.includes("sha") && result.message.includes("does not match")) {
+            resultadoDiv.innerHTML = `
+              <p style="color: red;">
+                ❌ Error de sincronización: <strong>${result.message}</strong><br>
+                El archivo fue modificado por otro proceso. 
+                <button class="retry-button" onclick="subirArchivo()">Reintentar</button>
+              </p>`;
+          } else {
+            resultadoDiv.innerHTML = `
+              <p style="color: red;">
+                ❌ Error al ${sha ? 'actualizar' : 'crear'}: <strong>${result.message}</strong>
+              </p>`;
+          }
+          console.error('GitHub API error:', result);
+        }
+      } catch (error) {
+        resultadoDiv.innerHTML = `
+          <p style="color: red;">
+            ❌ Error de red o conexión: ${error.message}
+          </p>`;
+        console.error(error);
+      }
+    }
+  </script>
+
+</body>
+</html>

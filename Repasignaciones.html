@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Asignaciones</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Colores para modo claro */
+            --bg-primary: #f5f7fa;
+            --bg-secondary: #ffffff;
+            --bg-header: #2c3e50;
+            --bg-card: #f8f9fa;
+            --bg-modal: #ffffff;
+            --text-primary: #2c3e50;
+            --text-secondary: #666666;
+            --text-header: #ffffff;
+            --text-date: #a8e6cf;
+            --text-error: #ea4335;
+            --border-card: #e1e4e8;
+            --shadow-card: 0 15px 35px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 10px 25px rgba(0, 0, 0, 0.1);
+            --accent-color: #4285f4;
+            --accent-hover: #3367d6;
+            --card-hover-border: #a0a0a0;
+            --transition-speed: 0.3s;
+            
+            /* Colores para iconos */
+            --icon-cliente-bc: #6A0572;
+            --icon-cred-ind: #1A936F;
+            --icon-recuperacion: #F45B69;
+        }
+
+        [data-theme="dark"] {
+            /* Colores para modo oscuro */
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-header: #0f3460;
+            --bg-card: #1e2a47;
+            --bg-modal: #16213e;
+            --text-primary: #f5f7fa;
+            --text-secondary: #b8bec8;
+            --text-header: #ffffff;
+            --text-date: #64dfdf;
+            --text-error: #ff6b6b;
+            --border-card: #2a3f5f;
+            --shadow-card: 0 15px 35px rgba(0, 0, 0, 0.3);
+            --shadow-hover: 0 10px 25px rgba(0, 0, 0, 0.4);
+            --accent-color: #3498db;
+            --accent-hover: #2980b9;
+            --card-hover-border: #3498db;
+            
+            /* Ajustar colores de iconos para modo oscuro */
+            --icon-cliente-bc: #BA68C8;
+            --icon-cred-ind: #4DB6AC;
+            --icon-recuperacion: #FF8A65;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color var(--transition-speed), color var(--transition-speed), border-color var(--transition-speed);
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-primary);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        header {
+            background: var(--bg-header);
+            color: var(--text-header);
+            text-align: center;
+            padding: 30px 20px;
+            position: relative;
+        }
+        
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            color: var(--text-header);
+            font-size: 18px;
+            transition: all 0.3s ease;
+        }
+        
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(30deg);
+        }
+        
+        header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        header p {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+        
+        .last-update {
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 6px 16px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 8px;
+            color: var(--text-date);
+        }
+        
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 0 30px;
+            position: relative;
+        }
+        
+        .back-button {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            color: var(--text-header);
+            font-size: 18px;
+            transition: all 0.3s ease;
+        }
+        
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-50%) translateX(-5px);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: #ea4335;
+        }
+        
+        .btn-success {
+            background: #34a853;
+        }
+        
+        .btn-semanal {
+            background: #34a853;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        /* Date Range Selector */
+        .date-range-container {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 0 30px 25px;
+            border: 1px solid var(--border-card);
+            box-shadow: var(--shadow-card);
+        }
+        
+        .date-range-form {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .date-range-form label {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+        
+        .date-range-form input {
+            padding: 10px 15px;
+            border: 1px solid var(--border-card);
+            border-radius: 6px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .date-range-form input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.2);
+        }
+        
+        /* Summary Table */
+        .summary-container {
+            margin: 0 30px 25px;
+            overflow-x: auto;
+        }
+        
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border-card);
+        }
+        
+        .summary-table th {
+            background: var(--bg-header);
+            color: var(--text-header);
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .summary-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-card);
+            font-size: 14px;
+        }
+        
+        .summary-table tr:hover {
+            background-color: var(--bg-card);
+        }
+        
+        .summary-table .total-row {
+            background: var(--bg-card);
+            font-weight: 600;
+        }
+        
+        .summary-table .total-row td {
+            border-top: 2px solid var(--accent-color);
+            border-bottom: none;
+        }
+        
+        .number-cell {
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .auxiliares-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 0 30px 30px;
+        }
+        
+        .auxiliar-column {
+            flex: 0 0 calc(25% - 20px);
+            min-width: 280px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border-card);
+            transition: all var(--transition-speed) ease;
+        }
+        
+        .auxiliar-column:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--card-hover-border);
+        }
+        
+        .auxiliar-header {
+            background: var(--bg-header);
+            color: var(--text-header);
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+            position: relative;
+        }
+        
+        .auxiliar-name {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .pendientes-info {
+            font-size: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 3px 10px;
+            border-radius: 15px;
+            display: inline-block;
+            margin-top: 5px;
+        }
+        
+        .record-count {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+        }
+        
+        .bc-list {
+            padding: 15px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .bc-section {
+            margin-bottom: 15px;
+        }
+        
+        .bc-section:last-child {
+            margin-bottom: 0;
+        }
+        
+        .bc-section-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            padding: 0 5px;
+            font-size: 14px;
+        }
+        
+        .bc-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-card);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all var(--transition-speed) ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .bc-item:hover {
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+            transform: translateX(5px);
+        }
+        
+        .bc-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .bc-item.revisado {
+            opacity: 0.7;
+            border-left: 3px solid #34a853;
+        }
+        
+        .bc-item.revisado:hover {
+            opacity: 0.9;
+        }
+        
+        .bc-name {
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .bc-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .bc-clients {
+            background: rgba(0, 0, 0, 0.1);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            min-width: 25px;
+            text-align: center;
+        }
+        
+        .bc-item:hover .bc-clients {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .bc-estado {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 8px;
+            background: #34a853;
+            color: white;
+        }
+        
+        .bc-item:hover .bc-estado {
+            background: rgba(255, 255, 255, 0.9);
+            color: #34a853;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid var(--accent-color);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-primary);
+            opacity: 0.7;
+            font-size: 18px;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s;
+        }
+        
+        .modal-content {
+            background-color: var(--bg-modal);
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-card);
+            animation: slideUp 0.4s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal-header {
+            background: var(--bg-header);
+            color: var(--text-header);
+            padding: 20px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .close {
+            color: var(--text-header);
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .close:hover {
+            color: #f1f1f1;
+        }
+        
+        .modal-body {
+            padding: 25px;
+        }
+        
+        .detail-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border-card);
+        }
+        
+        .detail-table tr {
+            border-bottom: 1px solid var(--border-card);
+        }
+        
+        .detail-table tr:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-table td {
+            padding: 15px;
+            font-size: 14px;
+        }
+        
+        .detail-table td:first-child {
+            font-weight: 600;
+            color: var(--text-primary);
+            background: var(--bg-card);
+            width: 40%;
+        }
+        
+        .detail-table td:last-child {
+            color: var(--text-primary);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: #34a853;
+            color: white;
+            border-radius: 6px;
+            box-shadow: var(--shadow-card);
+            z-index: 1001;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.error {
+            background: #ea4335;
+        }
+        
+        /* Scrollbar styling */
+        .bc-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .bc-list::-webkit-scrollbar-track {
+            background: var(--bg-card);
+            border-radius: 3px;
+        }
+        
+        .bc-list::-webkit-scrollbar-thumb {
+            background: var(--text-secondary);
+            border-radius: 3px;
+        }
+        
+        .bc-list::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-color);
+        }
+        
+        @media (max-width: 1200px) {
+            .auxiliar-column {
+                flex: 0 0 calc(33.333% - 20px);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .date-range-form {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .auxiliar-column {
+                flex: 0 0 calc(50% - 20px);
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+            }
+            
+            .detail-table td {
+                padding: 10px;
+                font-size: 13px;
+            }
+            
+            .detail-table td:first-child {
+                width: 50%;
+            }
+            
+            .summary-table {
+                font-size: 13px;
+            }
+            
+            .summary-table th {
+                font-size: 12px;
+                padding: 10px;
+            }
+            
+            .summary-table td {
+                font-size: 13px;
+                padding: 8px 10px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .header-actions {
+                padding-left: 60px;
+            }
+            
+            .back-button {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .auxiliar-column {
+                flex: 0 0 100%;
+            }
+            
+            .summary-table {
+                font-size: 12px;
+            }
+            
+            .summary-table th {
+                font-size: 11px;
+                padding: 8px;
+            }
+            
+            .summary-table td {
+                font-size: 12px;
+                padding: 6px 8px;
+            }
+            
+            .header-actions {
+                padding-left: 55px;
+            }
+            
+            .back-button {
+                width: 35px;
+                height: 35px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <button class="back-button" onclick="window.location.href='index.html'" aria-label="Volver al inicio">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema">
+                <i class="fas fa-moon"></i>
+            </button>
+            <h1><i class="fas fa-users"></i> Dashboard de Asignaciones</h1>
+            <p>Registros Asignados</p>
+            <div class="last-update" id="fechaActualizacion">Cargando...</div>
+        </header>
+        
+        <div class="header-actions">
+            <div class="action-buttons">
+                <a href="DetSemanalBC.html" class="btn btn-semanal">📆 Ver Detalle Semanal</a>
+                <a href="index.html" class="btn">← Volver al Registro</a>
+            </div>
+        </div>
+        
+        <!-- Date Range Selector -->
+        <div class="date-range-container">
+            <form class="date-range-form" id="dateRangeForm">
+                <label for="fechaInicio">Fecha Inicio:</label>
+                <input type="date" id="fechaInicio" required>
+                
+                <label for="fechaFin">Fecha Fin:</label>
+                <input type="date" id="fechaFin" required>
+                
+                <button type="submit" class="btn btn-success">Aplicar Filtro</button>
+            </form>
+        </div>
+        
+        <!-- Summary Table -->
+        <div class="summary-container">
+            <table class="summary-table" id="summaryTable">
+                <thead>
+                    <tr>
+                        <th>Auxiliar</th>
+                        <th>Total Asignadas</th>
+                        <th>Total Revisadas</th>
+                        <th>Pendientes</th>
+                    </tr>
+                </thead>
+                <tbody id="summaryTableBody">
+                    <!-- Los resúmenes se cargarán aquí dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Cargando datos...</p>
+        </div>
+        
+        <div id="dashboardContent">
+            <!-- El contenido del dashboard se cargará aquí dinámicamente -->
+        </div>
+    </div>
+    
+    <!-- Modal de detalles -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Detalles del Registro</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <table class="detail-table" id="detailContent">
+                    <!-- Los detalles se cargarán aquí dinámicamente -->
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div id="notification" class="notification"></div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore-compat.js"></script>
+    
+    <script>
+        // Configuración de Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyB6qLXlXeqUt8SGUs29Eqw_Fi8SJLs10f0",
+            authDomain: "clientes-e649c.firebaseapp.com",
+            projectId: "clientes-e649c",
+            storageBucket: "clientes-e649c.firebasestorage.app",
+            messagingSenderId: "952822567767",
+            appId: "1:952822567767:web:7d5e27eeb0f67a5516a412",
+            measurementId: "G-TZ58YR9T1K"
+        };
+
+        // Inicializar Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        
+        // Referencias a elementos del DOM
+        const dashboardContent = document.getElementById('dashboardContent');
+        const loading = document.getElementById('loading');
+        const notification = document.getElementById('notification');
+        const themeToggle = document.getElementById('themeToggle');
+        const detailModal = document.getElementById('detailModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const detailContent = document.getElementById('detailContent');
+        const closeBtn = document.querySelector('.close');
+        const dateRangeForm = document.getElementById('dateRangeForm');
+        const fechaInicioInput = document.getElementById('fechaInicio');
+        const fechaFinInput = document.getElementById('fechaFin');
+        const summaryTableBody = document.getElementById('summaryTableBody');
+        const elementoFecha = document.getElementById('fechaActualizacion');
+        
+        // Modo oscuro
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+        }
+        
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+        
+        function updateThemeIcon(theme) {
+            const icon = themeToggle.querySelector('i');
+            if (theme === 'dark') {
+                icon.className = 'fas fa-sun';
+            } else {
+                icon.className = 'fas fa-moon';
+            }
+        }
+        
+        themeToggle.addEventListener('click', toggleTheme);
+        
+        // Mostrar notificación
+        function showNotification(message, isError = false) {
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            if (isError) {
+                notification.classList.add('error');
+            } else {
+                notification.classList.remove('error');
+            }
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Función para formatear fecha usando siempre huso horario local
+        function formatDate(dateValue) {
+            if (!dateValue) return '-';
+            
+            let date;
+            
+            // Si es un Timestamp de Firebase
+            if (dateValue && typeof dateValue.toDate === 'function') {
+                date = dateValue.toDate();
+            } 
+            // Si es un string en formato YYYY-MM-DD
+            else if (typeof dateValue === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
+                // Dividir el string y crear la fecha en huso horario local
+                const [year, month, day] = dateValue.split('-').map(Number);
+                date = new Date(year, month - 1, day);
+            }
+            // Si es un string que no es solo fecha
+            else if (typeof dateValue === 'string') {
+                date = new Date(dateValue);
+            }
+            // Si ya es un objeto Date
+            else {
+                date = dateValue;
+            }
+            
+            // Verificar si la fecha es válida
+            if (isNaN(date.getTime())) return '-';
+            
+            // Formatear usando huso horario local
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            
+            return `${day}/${month}/${year}`;
+        }
+        
+        // Función para convertir fecha a formato YYYY-MM-DD para inputs
+        function toInputDateFormat(dateValue) {
+            if (!dateValue) return '';
+            
+            let date;
+            
+            // Si es un Timestamp de Firebase
+            if (dateValue && typeof dateValue.toDate === 'function') {
+                date = dateValue.toDate();
+            } 
+            // Si es un string en formato YYYY-MM-DD
+            else if (typeof dateValue === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
+                return dateValue;
+            }
+            // Si es un string que no es solo fecha
+            else if (typeof dateValue === 'string') {
+                date = new Date(dateValue);
+            }
+            // Si ya es un objeto Date
+            else {
+                date = dateValue;
+            }
+            
+            // Verificar si la fecha es válida
+            if (isNaN(date.getTime())) return '';
+            
+            // Formatear como YYYY-MM-DD
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            
+            return `${year}-${month}-${day}`;
+        }
+        
+        // Formatear hora
+        function formatTime(timeString) {
+            if (!timeString) return '-';
+            return timeString;
+        }
+        
+        // Establecer rango de fechas por defecto (mes actual)
+        function setDefaultDateRange() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = today.getMonth();
+            
+            // Primer día del mes
+            const firstDay = new Date(year, month, 1);
+            
+            // Último día del mes
+            const lastDay = new Date(year, month + 1, 0);
+            
+            fechaInicioInput.value = firstDay.toISOString().split('T')[0];
+            fechaFinInput.value = lastDay.toISOString().split('T')[0];
+        }
+        
+        // Cargar y mostrar el dashboard
+        async function cargarDashboard() {
+            try {
+                loading.style.display = 'block';
+                dashboardContent.innerHTML = '';
+                summaryTableBody.innerHTML = '';
+                
+                const fechaInicio = fechaInicioInput.value;
+                const fechaFin = fechaFinInput.value;
+                
+                // Obtener todos los registros primero (sin filtrar por fecha en Firestore)
+                const snapshot = await db.collection('registros')
+                    .orderBy('auxiliar')
+                    .get();
+                
+                if (snapshot.empty) {
+                    dashboardContent.innerHTML = '<div class="no-data">No hay registros disponibles</div>';
+                    summaryTableBody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No hay datos disponibles</td></tr>';
+                    return;
+                }
+                
+                // Filtrar registros por fecha de desembolso en el cliente
+                const registrosFiltrados = [];
+                snapshot.forEach(doc => {
+                    const registro = doc.data();
+                    
+                    // Verificar si el registro tiene fecha de desembolso
+                    if (registro.fechaDesembolso) {
+                        // Convertir la fecha de desembolso a objeto Date usando la función mejorada
+                        let fechaRegistro;
+                        
+                        if (typeof registro.fechaDesembolso === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(registro.fechaDesembolso)) {
+                            const [year, month, day] = registro.fechaDesembolso.split('-').map(Number);
+                            fechaRegistro = new Date(year, month - 1, day);
+                        } else if (typeof registro.fechaDesembolso === 'string') {
+                            fechaRegistro = new Date(registro.fechaDesembolso);
+                        } else if (typeof registro.fechaDesembolso.toDate === 'function') {
+                            fechaRegistro = registro.fechaDesembolso.toDate();
+                        } else {
+                            fechaRegistro = registro.fechaDesembolso;
+                        }
+                        
+                        const fechaInicioDate = new Date(fechaInicio);
+                        const fechaFinDate = new Date(fechaFin);
+                        
+                        // Ajustar la fecha fin para incluir todo el día
+                        fechaFinDate.setHours(23, 59, 59, 999);
+                        
+                        if (fechaRegistro >= fechaInicioDate && fechaRegistro <= fechaFinDate) {
+                            registrosFiltrados.push({
+                                id: doc.id,
+                                ...registro
+                            });
+                        }
+                    }
+                });
+                
+                if (registrosFiltrados.length === 0) {
+                    dashboardContent.innerHTML = '<div class="no-data">No hay registros disponibles para el rango de fechas seleccionado</div>';
+                    summaryTableBody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No hay datos para el rango seleccionado</td></tr>';
+                    return;
+                }
+                
+                // Agrupar registros por auxiliar
+                const registrosPorAuxiliar = {};
+                
+                registrosFiltrados.forEach(registro => {
+                    const auxiliar = registro.auxiliar || 'SIN AUXILIAR';
+                    
+                    if (!registrosPorAuxiliar[auxiliar]) {
+                        registrosPorAuxiliar[auxiliar] = [];
+                    }
+                    
+                    registrosPorAuxiliar[auxiliar].push(registro);
+                });
+                
+                // Calcular resúmenes
+                let totalAsignadas = 0;
+                let totalRevisadas = 0;
+                let totalPendientes = 0;
+                
+                // Crear tabla de resumen
+                for (const [auxiliar, registros] of Object.entries(registrosPorAuxiliar)) {
+                    const asignadas = registros.length;
+                    const revisadas = registros.filter(r => r.estado === 'REVISADO').length;
+                    // Pendientes = Asignadas - Revisadas
+                    const pendientes = asignadas - revisadas;
+                    
+                    totalAsignadas += asignadas;
+                    totalRevisadas += revisadas;
+                    totalPendientes += pendientes;
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${auxiliar}</td>
+                        <td class="number-cell">${asignadas}</td>
+                        <td class="number-cell">${revisadas}</td>
+                        <td class="number-cell">${pendientes}</td>
+                    `;
+                    summaryTableBody.appendChild(row);
+                }
+                
+                // Agregar fila de totales
+                const totalRow = document.createElement('tr');
+                totalRow.className = 'total-row';
+                totalRow.innerHTML = `
+                    <td>TOTAL</td>
+                    <td class="number-cell">${totalAsignadas}</td>
+                    <td class="number-cell">${totalRevisadas}</td>
+                    <td class="number-cell">${totalPendientes}</td>
+                `;
+                summaryTableBody.appendChild(totalRow);
+                
+                // Crear el HTML para cada auxiliar
+                const auxiliaresContainer = document.createElement('div');
+                auxiliaresContainer.className = 'auxiliares-container';
+                
+                for (const [auxiliar, registros] of Object.entries(registrosPorAuxiliar)) {
+                    // Calcular total de clientes de BC no revisadas
+                    const clientesNoRevisados = registros
+                        .filter(r => r.estado !== 'REVISADO')
+                        .reduce((sum, r) => sum + r.numClientes, 0);
+                    
+                    // Separar registros en no revisados y revisados
+                    const registrosNoRevisados = registros.filter(r => r.estado !== 'REVISADO');
+                    const registrosRevisados = registros.filter(r => r.estado === 'REVISADO');
+                    
+                    const auxiliarColumn = document.createElement('div');
+                    auxiliarColumn.className = 'auxiliar-column';
+                    
+                    let bcListHTML = '';
+                    
+                    // Agregar sección de no revisados si hay registros
+                    if (registrosNoRevisados.length > 0) {
+                        bcListHTML += `
+                            <div class="bc-section">
+                                <div class="bc-section-title">Pendientes (${registrosNoRevisados.length})</div>
+                                ${registrosNoRevisados.map(registro => `
+                                    <div class="bc-item" onclick="mostrarDetalles('${registro.id}')">
+                                        <span class="bc-name">${registro.nombreBC}</span>
+                                        <div class="bc-info">
+                                            <span class="bc-clients">${registro.numClientes}</span>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                    }
+                    
+                    // Agregar sección de revisados si hay registros
+                    if (registrosRevisados.length > 0) {
+                        bcListHTML += `
+                            <div class="bc-section">
+                                <div class="bc-section-title">Revisados (${registrosRevisados.length})</div>
+                                ${registrosRevisados.map(registro => `
+                                    <div class="bc-item revisado" onclick="mostrarDetalles('${registro.id}')">
+                                        <span class="bc-name">${registro.nombreBC}</span>
+                                        <div class="bc-info">
+                                            <span class="bc-clients">${registro.numClientes}</span>
+                                            <span class="bc-estado">REVISADO</span>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                    }
+                    
+                    auxiliarColumn.innerHTML = `
+                        <div class="auxiliar-header">
+                            <div>
+                                <div class="auxiliar-name">${auxiliar}</div>
+                                <div class="pendientes-info">${clientesNoRevisados} clientes pendientes</div>
+                            </div>
+                            <span class="record-count">${registros.length}</span>
+                        </div>
+                        <div class="bc-list">
+                            ${bcListHTML}
+                        </div>
+                    `;
+                    
+                    auxiliaresContainer.appendChild(auxiliarColumn);
+                }
+                
+                dashboardContent.appendChild(auxiliaresContainer);
+                
+            } catch (error) {
+                console.error("Error al cargar dashboard:", error);
+                showNotification('Error al cargar los datos: ' + error.message, true);
+                dashboardContent.innerHTML = '<div class="no-data">Error al cargar los datos</div>';
+                summaryTableBody.innerHTML = '<tr><td colspan="4" style="text-align:center;">Error al cargar los datos</td></tr>';
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+        
+        // Mostrar detalles del registro en modal
+        async function mostrarDetalles(docId) {
+            try {
+                const doc = await db.collection('registros').doc(docId).get();
+                
+                if (doc.exists) {
+                    const registro = doc.data();
+                    
+                    modalTitle.textContent = `Detalles de ${registro.nombreBC}`;
+                    
+                    detailContent.innerHTML = `
+                        <tr>
+                            <td>Código</td>
+                            <td>${registro.codigo}</td>
+                        </tr>
+                        <tr>
+                            <td>Nombre BC</td>
+                            <td>${registro.nombreBC}</td>
+                        </tr>
+                        <tr>
+                            <td>Número de Clientes</td>
+                            <td>${registro.numClientes}</td>
+                        </tr>
+                        <tr>
+                            <td>Fecha Desembolso</td>
+                            <td>${formatDate(registro.fechaDesembolso)}</td>
+                        </tr>
+                        <tr>
+                            <td>Asesor</td>
+                            <td>${registro.asesor}</td>
+                        </tr>
+                        <tr>
+                            <td>Monto</td>
+                            <td>$${registro.monto.toFixed(2)}</td>
+                        </tr>
+                        <tr>
+                            <td>Fecha Asignación</td>
+                            <td>${formatDate(registro.fechaAsignacion)}</td>
+                        </tr>
+                        <tr>
+                            <td>Hora Asignación</td>
+                            <td>${formatTime(registro.horaAsignacion)}</td>
+                        </tr>
+                        <tr>
+                            <td>Auxiliar</td>
+                            <td>${registro.auxiliar || '-'}</td>
+                        </tr>
+                        <tr>
+                            <td>Número de Observaciones</td>
+                            <td>${registro.numObservaciones || 0}</td>
+                        </tr>
+                        <tr>
+                            <td>Estado</td>
+                            <td>${registro.estado}</td>
+                        </tr>
+                        <tr>
+                            <td>Fecha Devolución</td>
+                            <td>${registro.fechaDevolucion ? formatDate(registro.fechaDevolucion) : '-'}</td>
+                        </tr>
+                        <tr>
+                            <td>Hora Devolución</td>
+                            <td>${formatTime(registro.horaDevolucion)}</td>
+                        </tr>
+                    `;
+                    
+                    detailModal.style.display = 'block';
+                }
+            } catch (error) {
+                console.error("Error al cargar detalles:", error);
+                showNotification('Error al cargar los detalles: ' + error.message, true);
+            }
+        }
+        
+        // Cerrar modal
+        closeBtn.addEventListener('click', () => {
+            detailModal.style.display = 'none';
+        });
+        
+        // Cerrar modal al hacer clic fuera
+        window.addEventListener('click', (event) => {
+            if (event.target === detailModal) {
+                detailModal.style.display = 'none';
+            }
+        });
+        
+        // Event listener para el formulario de rango de fechas
+        dateRangeForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            cargarDashboard();
+        });
+        
+        // === Cargar fecha de actualización desde GitHub ===
+        const urlFecha = 'https://raw.githubusercontent.com/Dito84/QQWWBC/refs/heads/main/Date';
+        
+        fetch(urlFecha)
+            .then(response => {
+                if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
+                return response.text();
+            })
+            .then(textoCrudo => {
+                const textoLimpio = textoCrudo.trim();
+                if (textoLimpio) {
+                    elementoFecha.textContent = `Base actualizada a: ${textoLimpio}`;
+                    elementoFecha.style.color = 'var(--text-date)';
+                } else {
+                    elementoFecha.textContent = 'Base actualizada a: (vacío)';
+                    elementoFecha.style.color = 'var(--text-error)';
+                }
+            })
+            .catch(error => {
+                console.error('Error al cargar Date:', error);
+                elementoFecha.textContent = 'Base actualizada a: no disponible';
+                elementoFecha.style.color = 'var(--text-error)';
+            });
+        
+        // Inicializar aplicación
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            setDefaultDateRange();
+            cargarDashboard();
+        });
+    </script>
+</body>
+</html>

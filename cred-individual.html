@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gestión Crédito Ind</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f7f7f7;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .container {
+      max-width: 1200px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    /* Tabla ajustada */
+    table {
+      width: 100%;
+      table-layout: auto;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    table, th, td {
+      border: 1px solid #ccc;
+    }
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      white-space: normal;
+      overflow: hidden;
+      vertical-align: top;
+    }
+    th {
+      background-color: #f0f0f0;
+    }
+
+    /* Celda de tipo de carpeta */
+    .carpeta-tipo {
+      text-align: center;
+      line-height: 1.5;
+      padding: 6px;
+      vertical-align: top;
+    }
+    .carpeta-tipo div {
+      font-weight: bold;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    /* Celda de datos del préstamo */
+    .datos-prestamo {
+      text-align: center;
+      line-height: 1.5;
+      padding: 6px;
+      vertical-align: top;
+    }
+    .datos-prestamo div {
+      font-weight: bold;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    /* Celda del nombre */
+    .celda-nombre {
+      font-size: 15px;
+      font-weight: bold;
+      padding: 10px;
+      vertical-align: top;
+    }
+
+    /* Botones */
+    .btn {
+      padding: 8px 12px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background-color: #0056b3;
+    }
+    .btn-print {
+      background-color: #28a745;
+    }
+    .btn-clear {
+      background-color: #ffc107;
+      margin-left: 10px;
+    }
+    .btn-eliminar {
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-eliminar:hover {
+      background-color: #c82333;
+    }
+    .btn-print:hover { background-color: #218838; }
+    .btn-clear:hover { background-color: #e0a800; }
+
+    .no-print {
+      margin-bottom: 15px;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+    }
+    .modal-content {
+      background-color: white;
+      margin: 10% auto;
+      padding: 20px;
+      border-radius: 8px;
+      width: 80%;
+      max-width: 800px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .close {
+      font-size: 24px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .search-box {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    .result-item {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+    }
+    .result-item:hover {
+      background-color: #f0f0f0;
+    }
+
+    /* IMPRESIÓN */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      .print-area, .print-area * {
+        visibility: visible;
+      }
+      .print-area {
+        position: absolute;
+        left: 5px;
+        top: 5px;
+        width: 100%;
+        padding: 0;
+        margin: 0;
+        font-family: "Times New Roman", serif !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      table {
+        width: auto !important;
+        table-layout: auto !important;
+        border-collapse: collapse;
+        margin: 0;
+        border: 1px solid black;
+      }
+      thead {
+        display: none !important;
+      }
+      th, td {
+        border: 1px solid black;
+        padding: 4px 8px;
+        font-family: "Times New Roman", serif !important;
+        font-size: var(--tamaño-fuente-imprimir, 26px) !important;
+        font-weight: var(--fuente-negrita, bold) !important;
+        line-height: 1.2;
+        vertical-align: top !important;
+      }
+      .carpeta-tipo div,
+      .datos-prestamo div {
+        font-size: 14px !important;
+        font-weight: var(--fuente-negrita, bold) !important;
+        margin: 0 !important;
+        line-height: 1.4 !important;
+      }
+      .celda-nombre {
+        font-size: var(--tamaño-fuente-imprimir, 26px) !important;
+        font-weight: var(--fuente-negrita, bold) !important;
+        line-height: 1.2 !important;
+        padding: 4px 8px !important;
+      }
+      @page {
+        margin: 0.5cm;
+        size: landscape;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>📋 Gestión Cred Ind</h1>
+
+  <div class="no-print">
+    <button id="abrirModal" class="btn">Buscar Cliente</button>
+    <button id="imprimirBtn" class="btn btn-print">🖨️ Imprimir / Guardar como PDF</button>
+    <button id="borrarTodoBtn" class="btn btn-clear">🗑️ Borrar todo</button>
+    <div style="margin-top: 10px;">
+      <label for="tamanoFuente">Tamaño de fuente en impresión (Nombre): </label>
+      <input type="number" id="tamanoFuente" min="8" max="36" value="26" style="padding: 5px; width: 60px;">
+    </div>
+    <div style="margin-top: 10px;">
+      <label>
+        <input type="checkbox" id="negritaImpresion"> Usar negrita en impresión
+      </label>
+    </div>
+  </div>
+
+  <div class="print-area">
+    <table id="tablaClientes">
+      <thead>
+        <tr>
+          <th>Tipo de Carpeta</th>
+          <th>Número de Préstamo</th>
+          <th>Nombre</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Filas dinámicas -->
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal de búsqueda -->
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>🔍 Buscar Cliente</h2>
+      <span class="close">&times;</span>
+    </div>
+    <input type="text" id="buscador" class="search-box" placeholder="Buscar por nombre o nprestamo..." />
+    <div id="resultados"></div>
+  </div>
+</div>
+
+<script>
+  // Variables
+  const modal = document.getElementById("modal");
+  const abrirModalBtn = document.getElementById("abrirModal");
+  const cerrarModalBtn = document.querySelector(".close");
+  const buscador = document.getElementById("buscador");
+  const resultadosDiv = document.getElementById("resultados");
+  const tablaBody = document.querySelector("#tablaClientes tbody");
+  const imprimirBtn = document.getElementById("imprimirBtn");
+  const borrarTodoBtn = document.getElementById("borrarTodoBtn");
+  const tamanoFuenteInput = document.getElementById("tamanoFuente");
+  const negritaCheckbox = document.getElementById("negritaImpresion");
+
+  let clientes = [];
+
+  // Parsear CSV manual
+  function parseCSV(text) {
+    const lines = text.trim().split('\n');
+    const headers = lines[0].split(',').map(h => h.trim().replace(/^"(.*)"$/, '$1'));
+    const data = [];
+
+    for (let i = 1; i < lines.length; i++) {
+      const row = lines[i].trim();
+      if (!row) continue;
+
+      const values = [];
+      let inQuotes = false;
+      let currentValue = '';
+      for (let char of row) {
+        if (char === '"' && !inQuotes) {
+          inQuotes = true;
+        } else if (char === '"' && inQuotes) {
+          inQuotes = false;
+        } else if (char === ',' && !inQuotes) {
+          values.push(currentValue.trim());
+          currentValue = '';
+        } else {
+          currentValue += char;
+        }
+      }
+      values.push(currentValue.trim());
+
+      const obj = {};
+      headers.forEach((header, idx) => {
+        obj[header.toLowerCase()] = values[idx] ? values[idx].replace(/^"(.*)"$/, '$1') : '';
+      });
+      data.push(obj);
+    }
+    return data;
+  }
+
+  // Cargar datos
+  async function cargarClientes() {
+    try {
+      const respuesta = await fetch('https://raw.githubusercontent.com/Dito84/QQWWBC/refs/heads/main/CI');
+      if (!respuesta.ok) throw new Error("No se pudo cargar el archivo");
+      const texto = await respuesta.text();
+      clientes = parseCSV(texto);
+    } catch (error) {
+      console.error("Error al cargar los datos:", error);
+      alert("No se pudieron cargar los clientes. Verifica la conexión o la URL.");
+    }
+  }
+
+  // Búsqueda
+  function buscarClientes() {
+    const termino = buscador.value.toLowerCase().trim();
+    if (!termino) {
+      resultadosDiv.innerHTML = "<p>Escribe para buscar...</p>";
+      return;
+    }
+
+    const filtrados = clientes.filter(c =>
+      c.nombre?.toLowerCase().includes(termino) ||
+      c.nprestamo?.toLowerCase().includes(termino)
+    );
+
+    resultadosDiv.innerHTML = filtrados.length > 0
+      ? filtrados.map(c => `
+          <div class="result-item" 
+               data-ccliente="${escapeHtml(c.ccliente || '')}"
+               data-nprestamo="${escapeHtml(c.nprestamo || '')}"
+               data-casesor="${escapeHtml(c.casesor || '')}"
+               data-nombre="${escapeHtml(c.nombre || '')}">
+            <strong>${escapeHtml(c.nprestamo || 'Sin préstamo')}</strong> - ${escapeHtml(c.nombre)}
+          </div>
+        `).join('')
+      : "<p>No se encontraron resultados.</p>";
+
+    document.querySelectorAll('.result-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const ccliente = item.getAttribute('data-ccliente');
+        const nprestamo = item.getAttribute('data-nprestamo');
+        const casesor = item.getAttribute('data-casesor');
+        const nombre = item.getAttribute('data-nombre');
+
+        agregarClienteATabla(ccliente, nprestamo, casesor, nombre);
+        modal.style.display = "none";
+        buscador.value = '';
+        resultadosDiv.innerHTML = '';
+      });
+    });
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  // Agregar dos filas: LEGAL y OPERATIVA
+  function agregarClienteATabla(ccliente, nprestamo, casesor, nombre) {
+    const existe = Array.from(tablaBody.querySelectorAll('td:nth-child(2)')).some(td => td.textContent.trim() === nprestamo);
+    if (existe) {
+      alert(`El préstamo ${nprestamo} ya está en la tabla.`);
+      return;
+    }
+
+    const filaLegal = document.createElement('tr');
+    filaLegal.setAttribute('data-nprestamo', nprestamo);
+    filaLegal.innerHTML = `
+      <td class="carpeta-tipo">
+        <div>CARPETA LEGAL</div>
+        <div>AGENDA=${ccliente}</div>
+      </td>
+      <td class="datos-prestamo">
+        <div>${nprestamo}</div>
+        <div>ACI: ${casesor}</div>
+      </td>
+      <td class="celda-nombre">${nombre}</td>
+      <td class="no-print" style="text-align: center;">
+        <button class="btn-eliminar">🗑️</button>
+      </td>
+    `;
+
+    const filaOperativa = document.createElement('tr');
+    filaOperativa.setAttribute('data-nprestamo', nprestamo);
+    filaOperativa.innerHTML = `
+      <td class="carpeta-tipo">
+        <div>CARPETA OPERATIVA</div>
+        <div>AGENDA=${ccliente}</div>
+      </td>
+      <td class="datos-prestamo">
+        <div>${nprestamo}</div>
+        <div>ACI: ${casesor}</div>
+      </td>
+      <td class="celda-nombre">${nombre}</td>
+      <td class="no-print" style="text-align: center;">
+        <button class="btn-eliminar">🗑️</button>
+      </td>
+    `;
+
+    tablaBody.appendChild(filaLegal);
+    tablaBody.appendChild(filaOperativa);
+
+    // Asignar evento a ambos botones
+    [filaLegal, filaOperativa].forEach(fila => {
+      fila.querySelector('.btn-eliminar').addEventListener('click', () => {
+        if (confirm(`¿Eliminar ambas filas del préstamo ${nprestamo}?`)) {
+          // Eliminar ambas filas con el mismo nprestamo
+          Array.from(tablaBody.children)
+            .filter(tr => tr.getAttribute('data-nprestamo') === nprestamo)
+            .forEach(tr => tr.remove());
+        }
+      });
+    });
+  }
+
+  // Cargar configuración guardada
+  function cargarConfiguracion() {
+    const tamañoGuardado = localStorage.getItem('tamanoFuenteImpresion');
+    const negritaGuardada = localStorage.getItem('negritaImpresion') === 'true';
+
+    if (tamañoGuardado) {
+      tamanoFuenteInput.value = tamañoGuardado;
+    }
+    negritaCheckbox.checked = negritaGuardada;
+
+    // Aplicar configuración
+    document.documentElement.style.setProperty('--tamaño-fuente-imprimir', `${tamanoFuenteInput.value}px`);
+    document.documentElement.style.setProperty('--fuente-negrita', negritaGuardada ? 'bold' : 'normal');
+  }
+
+  // Guardar configuración
+  function guardarConfiguracion() {
+    localStorage.setItem('tamanoFuenteImpresion', tamanoFuenteInput.value);
+    localStorage.setItem('negritaImpresion', negritaCheckbox.checked);
+  }
+
+  // Tamaño de fuente en impresión
+  tamanoFuenteInput.addEventListener('change', () => {
+    const size = `${tamanoFuenteInput.value}px`;
+    document.documentElement.style.setProperty('--tamaño-fuente-imprimir', size);
+    guardarConfiguracion();
+  });
+
+  // Negrita en impresión
+  negritaCheckbox.addEventListener('change', () => {
+    const weight = negritaCheckbox.checked ? 'bold' : 'normal';
+    document.documentElement.style.setProperty('--fuente-negrita', weight);
+    guardarConfiguracion();
+  });
+
+  // Aplicar configuración inicial
+  cargarConfiguracion();
+
+  // Imprimir
+  imprimirBtn.addEventListener('click', () => {
+    if (tablaBody.children.length === 0) {
+      alert("No hay clientes para imprimir.");
+      return;
+    }
+    window.print();
+  });
+
+  // Borrar todo
+  borrarTodoBtn.addEventListener('click', () => {
+    if (tablaBody.children.length === 0) {
+      alert("No hay clientes para borrar.");
+      return;
+    }
+    if (confirm("¿Estás seguro de borrar todos los clientes?")) {
+      tablaBody.innerHTML = '';
+    }
+  });
+
+  // Eventos del modal
+  abrirModalBtn.addEventListener('click', () => {
+    modal.style.display = "block";
+    buscador.focus();
+  });
+  cerrarModalBtn.addEventListener('click', () => {
+    modal.style.display = "none";
+    buscador.value = '';
+    resultadosDiv.innerHTML = '';
+  });
+  buscador.addEventListener('input', buscarClientes);
+  window.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      modal.style.display = "none";
+      buscador.value = '';
+      resultadosDiv.innerHTML = '';
+    }
+  });
+
+  // Cargar al inicio
+  cargarClientes();
+</script>
+
+</body>
+</html>

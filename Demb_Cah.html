@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnóstico - Carga de CSV</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Variables CSS para modo claro y oscuro */
+        :root {
+            --bg-color: #f5f5f5;
+            --container-bg: white;
+            --text-color: #333;
+            --header-color: #333;
+            --table-header-bg: #4CAF50;
+            --table-header-text: white;
+            --table-border: #ddd;
+            --table-row-hover: #f1f8ff;
+            --modal-bg: rgba(0,0,0,0.5);
+            --modal-content-bg: #fff;
+            --modal-header-border: #ddd;
+            --close-color: #aaa;
+            --close-hover-color: #000;
+            --dashboard-bg: #f8f9fa;
+            --dashboard-border: #e9ecef;
+            --metric-card-bg: white;
+            --metric-card-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            --progress-bg: #e0e0e0;
+            --bar-normal: #4CAF50;
+            --bar-cah: #2196F3;
+            --legend-text: #555;
+            --pct-label-text: #fff;
+            --pct-label-shadow: 0 0 2px black;
+            --border-radius: 10px;
+            --box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            --modal-box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            --header-bg: linear-gradient(90deg, #4CAF50 0%, #2e7d32 100%);
+            --header-text: white;
+            --button-bg: rgba(255, 255, 255, 0.2);
+            --button-hover-bg: rgba(255, 255, 255, 0.3);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a1a1a;
+            --container-bg: #2d2d2d;
+            --text-color: #e0e0e0;
+            --header-color: #e0e0e0;
+            --table-header-bg: #2e7d32; /* Versión más oscura de #4CAF50 */
+            --table-header-text: white;
+            --table-border: #444;
+            --table-row-hover: #333;
+            --modal-bg: rgba(0,0,0,0.7);
+            --modal-content-bg: #2d2d2d;
+            --modal-header-border: #444;
+            --close-color: #aaa;
+            --close-hover-color: #fff;
+            --dashboard-bg: #252525;
+            --dashboard-border: #444;
+            --metric-card-bg: #333333;
+            --metric-card-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            --progress-bg: #444;
+            --bar-normal: #2e7d32; /* Versión más oscura de #4CAF50 */
+            --bar-cah: #1565c0; /* Versión más oscura de #2196F3 */
+            --legend-text: #b0b0b0;
+            --pct-label-text: #fff;
+            --pct-label-shadow: 0 0 2px black;
+            --border-radius: 10px;
+            --box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            --modal-box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            --header-bg: linear-gradient(90deg, #2e7d32 0%, #1a5e1a 100%);
+            --header-text: #e0e0e0;
+            --button-bg: rgba(255, 255, 255, 0.1);
+            --button-hover-bg: rgba(255, 255, 255, 0.2);
+        }
+
+        body { 
+            font-family: Arial, sans-serif; 
+            padding: 20px; 
+            background: var(--bg-color); 
+            margin: 0;
+            color: var(--text-color);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            background: var(--container-bg); 
+            padding: 20px; 
+            border-radius: var(--border-radius); 
+            box-shadow: var(--box-shadow); 
+            transition: background-color 0.3s ease;
+        }
+        .header {
+            background: var(--header-bg);
+            color: var(--header-text);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            position: relative;
+            transition: background 0.3s ease;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .header .subtitle {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+        .back-button {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--button-bg);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--header-text);
+            transition: all 0.3s ease;
+        }
+        .back-button:hover {
+            background: var(--button-hover-bg);
+            transform: translateY(-50%) rotate(360deg);
+        }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 20px; 
+        }
+        th, td { 
+            padding: 8px; 
+            text-align: left; 
+            border-bottom: 1px solid var(--table-border); 
+            font-size: 14px; 
+        }
+        th { 
+            background-color: var(--table-header-bg); 
+            color: var(--table-header-text); 
+        }
+        #finalTable h2 { 
+            color: var(--header-color); 
+        }
+
+        /* Estilo del modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background-color: var(--modal-bg);
+            overflow: auto;
+        }
+        .modal-content {
+            background-color: var(--modal-content-bg);
+            margin: 10% auto;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 900px;
+            box-shadow: var(--modal-box-shadow);
+            transition: background-color 0.3s ease;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--modal-header-border);
+            padding-bottom: 10px;
+        }
+        .close {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--close-color);
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        .close:hover { 
+            color: var(--close-hover-color); 
+        }
+        .filter { 
+            margin-bottom: 15px; 
+        }
+        .filter label { 
+            margin-right: 15px; 
+            font-weight: normal; 
+        }
+        .detail-table { 
+            width: 100%; 
+            margin-top: 10px; 
+        }
+        .detail-table th, .detail-table td { 
+            padding: 8px; 
+        }
+        .detail-table th { 
+            background-color: #2196F3; 
+            color: white; 
+        }
+        .detail-table tr:hover {
+            background-color: var(--table-row-hover);
+        }
+
+        /* Dashboard */
+        .dashboard {
+            margin-top: 40px;
+            padding: 20px;
+            background: var(--dashboard-bg);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--dashboard-border);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        .dashboard h2 {
+            color: var(--header-color);
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            transition: color 0.3s ease;
+        }
+        .metrics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .metric-card {
+            flex: 1;
+            min-width: 250px;
+            background: var(--metric-card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: var(--metric-card-shadow);
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .metric-card h3 {
+            margin-top: 0;
+            color: var(--header-color);
+            font-size: 16px;
+            transition: color 0.3s ease;
+        }
+        .progress-container {
+            margin: 10px 0;
+            font-size: 12px;
+            color: var(--legend-text);
+            transition: color 0.3s ease;
+        }
+        .progress-bar {
+            height: 12px;
+            background: var(--progress-bg);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 5px;
+            position: relative;
+            transition: background-color 0.3s ease;
+        }
+        .bar-normal {
+            height: 100%;
+            background: var(--bar-normal);
+            width: 0;
+            transition: background-color 0.3s ease;
+        }
+        .bar-cah {
+            height: 100%;
+            background: var(--bar-cah);
+            width: 0;
+            transition: background-color 0.3s ease;
+        }
+        .legend {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--legend-text);
+            transition: color 0.3s ease;
+        }
+        .legend span {
+            display: flex;
+            align-items: center;
+        }
+        .legend-color {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        .legend-color.normal { background: var(--bar-normal); }
+        .legend-color.cah { background: var(--bar-cah); }
+        .pct-label {
+            position: absolute;
+            top: 0;
+            right: 5px;
+            color: var(--pct-label-text);
+            font-size: 10px;
+            font-weight: bold;
+            text-shadow: var(--pct-label-shadow);
+            opacity: 0.9;
+        }
+
+        /* Botón de cambio de tema */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 18px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        [data-theme="dark"] .theme-toggle {
+            background: #2e7d32;
+        }
+
+        /* Estilo para filas de tabla */
+        tr {
+            transition: background-color 0.3s ease;
+        }
+
+        tr:hover {
+            background-color: var(--table-row-hover);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="back-button" onclick="window.location.href='index.html'" aria-label="Volver al inicio">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h1>Desembolsos con CAH</h1>
+            <div class="subtitle">Análisis de operaciones por asesor</div>
+        </div>
+
+        <div id="finalTable">
+            <table id="finalDataTable">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Normal (1)</th>
+                        <th>CAH (23)</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody id="finalTableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="dashboard">
+            <h2>📊 Dashboard de Desembolsos</h2>
+
+            <div class="metrics" id="asesorMetrics"></div>
+
+            <div class="metric-card" style="margin-top: 20px;">
+                <h3>📌 Total General de Operaciones (Tipo 1 y 23)</h3>
+                <p><strong>Tipo 1 (Normal):</strong> <span id="totalNormal">0</span> operaciones <strong>(<span id="pctNormal">0%</span>)</strong></p>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="bar-normal" id="barTotalNormal"></div>
+                        <span class="pct-label" id="labelTotalNormal">0%</span>
+                    </div>
+                </div>
+                <p><strong>Tipo 23 (CAH):</strong> <span id="totalCAH">0</span> operaciones <strong>(<span id="pctCAH">0%</span>)</strong></p>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="bar-cah" id="barTotalCAH"></div>
+                        <span class="pct-label" id="labelTotalCAH">0%</span>
+                    </div>
+                </div>
+                <p><strong>Total General:</strong> <span id="totalGeneral">0</span> operaciones</p>
+                <div class="legend">
+                    <span><span class="legend-color normal"></span>Normal (1)</span>
+                    <span><span class="legend-color cah"></span>CAH (23)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botón para cambiar tema -->
+    <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema">
+        <span class="theme-icon">🌙</span>
+    </button>
+
+    <!-- Modal emergente para detalles -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Detalles del Asesor: <span id="modalAsesorNombre"></span></h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="filter">
+                <label><input type="radio" name="filter" value="all" checked> Todos</label>
+                <label><input type="radio" name="filter" value="1"> Normal (1)</label>
+                <label><input type="radio" name="filter" value="23"> CAH (23)</label>
+            </div>
+            <table class="detail-table">
+                <thead>
+                    <tr>
+                        <th>Nro. Operación</th>
+                        <th>Nombre (Banca/Cliente)</th>
+                        <th>Tipo (via_des)</th>
+                        <th>Apertura</th>
+                    </tr>
+                </thead>
+                <tbody id="modalTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Configuración del modo oscuro
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.querySelector('.theme-icon');
+        
+        // Verificar si hay una preferencia guardada
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        updateThemeIcon(currentTheme);
+        
+        // Función para actualizar el ícono del tema
+        function updateThemeIcon(theme) {
+            themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+        }
+        
+        // Event listener para el botón de tema
+        themeToggle.addEventListener('click', function() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        });
+
+        // Convierte número de Excel (ej: 45678) a fecha legible (DD/MM/AAAA)
+        function excelDateToJSDate(excelDate) {
+            if (!excelDate || isNaN(excelDate)) return "Fecha inválida";
+            const date = new Date(1899, 11, 30); // 30/12/1899 = día 0 en Excel
+            date.setDate(date.getDate() + parseInt(excelDate));
+            return date.toLocaleDateString('es-ES'); // Formato: 23/01/2025
+        }
+
+        // Función principal para cargar y procesar datos
+        async function diagnosticar() {
+            const urlAsesores = 'https://raw.githubusercontent.com/Dito84/QQWWBC/refs/heads/main/asesor.csv';
+            const urlBcTodo = 'https://raw.githubusercontent.com/Dito84/QQWWBC/main/BC';
+            let asesoresData = [];
+            let bcData = [];
+            let resultados = [];
+
+            try {
+                // Cargar asesor.csv
+                const responseAsesores = await fetch(urlAsesores, { method: 'GET', cache: 'no-cache' });
+                if (!responseAsesores.ok) throw new Error('Error al cargar asesor.csv');
+                const textAsesores = await responseAsesores.text();
+                const linesAsesores = textAsesores.trim().split('\n');
+                asesoresData = linesAsesores.slice(1)
+                    .map(line => {
+                        const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+                        return { codigo: cols[0], nombre: cols[1] };
+                    })
+                    .filter(a => a.codigo && a.nombre);
+
+                // Cargar bc_todo.csv
+                const responseBcTodo = await fetch(urlBcTodo, { method: 'GET', cache: 'no-cache' });
+                if (!responseBcTodo.ok) throw new Error('Error al cargar bc_todo.csv');
+                const textBcTodo = await responseBcTodo.text();
+                const linesBcTodo = textBcTodo.trim().split('\n');
+                const headers = linesBcTodo[0].split(',').map(h => h.replace(/^"|"$/g, '').trim());
+                bcData = linesBcTodo.slice(1).map(line => {
+                    const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+                    const op = {};
+                    headers.forEach((h, i) => op[h] = cols[i]);
+                    return op;
+                });
+
+                // === EXTRAER FECHA MÁS RECIENTE DE LA COLUMNA 'apertura' ===
+                let fechasApertura = bcData
+                    .map(op => {
+                        const apertura = op.apertura?.trim();
+                        if (!apertura || isNaN(apertura)) return null;
+                        const fechaNum = parseInt(apertura, 10);
+                        return new Date(1899, 11, 30 + fechaNum); // Fecha base + días
+                    })
+                    .filter(fecha => fecha instanceof Date && !isNaN(fecha.getTime()));
+
+                const fechaMaxima = fechasApertura.length > 0 
+                    ? new Date(Math.max(...fechasApertura)) 
+                    : null;
+
+                const fechaLegible = fechaMaxima 
+                    ? fechaMaxima.toLocaleDateString('es-ES', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric'
+                      }) 
+                    : 'Desconocida';
+
+                // Mostrar en el subtítulo
+                const subtitle = document.querySelector('.subtitle');
+                subtitle.textContent = `Datos al: ${fechaLegible}`;
+
+                // Procesar resultados para la tabla principal
+                resultados = asesoresData.map(asesor => {
+                    const ops = bcData.filter(op => op.casesor?.toString().trim() === asesor.codigo?.toString().trim());
+                    const normal = ops.filter(op => op.via_des === '1').length;
+                    const cah = ops.filter(op => op.via_des === '23').length;
+                    return { 
+                        ...asesor, 
+                        normal, 
+                        cah, 
+                        total: normal + cah, 
+                        operaciones: ops 
+                    };
+                }).filter(a => a.total > 0);
+
+                // Llenar tabla principal
+                const tbody = document.getElementById('finalTableBody');
+                resultados.forEach(r => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${r.codigo}</td>
+                        <td>${r.nombre}</td>
+                        <td>${r.normal}</td>
+                        <td>${r.cah}</td>
+                        <td>${r.total}</td>
+                    `;
+                    tr.style.cursor = 'pointer';
+                    tr.addEventListener('click', () => abrirModal(r));
+                    tbody.appendChild(tr);
+                });
+
+                // === DASHBOARD: Porcentaje por asesor ===
+                const asesorMetrics = document.getElementById('asesorMetrics');
+                resultados.forEach(r => {
+                    const normalPct = r.total > 0 ? ((r.normal / r.total) * 100).toFixed(1) : 0;
+                    const cahPct = r.total > 0 ? ((r.cah / r.total) * 100).toFixed(1) : 0;
+
+                    const card = document.createElement('div');
+                    card.className = 'metric-card';
+                    card.innerHTML = `
+                        <h3>${r.nombre}</h3>
+                        <p><strong>Total:</strong> ${r.total} operaciones</p>
+                        <p><strong>Normal (1):</strong> ${r.normal} (${normalPct}%)</p>
+                        <div class="progress-container">
+                            <div class="progress-bar">
+                                <div class="bar-normal" style="width: ${normalPct}%"></div>
+                                <span class="pct-label">${normalPct}%</span>
+                            </div>
+                        </div>
+                        <p><strong>CAH (23):</strong> ${r.cah} (${cahPct}%)</p>
+                        <div class="progress-container">
+                            <div class="progress-bar">
+                                <div class="bar-cah" style="width: ${cahPct}%"></div>
+                                <span class="pct-label">${cahPct}%</span>
+                            </div>
+                        </div>
+                    `;
+                    asesorMetrics.appendChild(card);
+                });
+
+                // === DASHBOARD: Total General ===
+                const totalNormal = bcData.filter(op => op.via_des === '1').length;
+                const totalCAH = bcData.filter(op => op.via_des === '23').length;
+                const totalGeneral = totalNormal + totalCAH;
+
+                const pctNormal = totalGeneral > 0 ? ((totalNormal / totalGeneral) * 100).toFixed(1) : 0;
+                const pctCAH = totalGeneral > 0 ? ((totalCAH / totalGeneral) * 100).toFixed(1) : 0;
+
+                // Actualizar valores
+                document.getElementById('totalNormal').textContent = totalNormal;
+                document.getElementById('totalCAH').textContent = totalCAH;
+                document.getElementById('totalGeneral').textContent = totalGeneral;
+                document.getElementById('pctNormal').textContent = `${pctNormal}%`;
+                document.getElementById('pctCAH').textContent = `${pctCAH}%`;
+
+                // Barras con porcentajes visibles
+                document.getElementById('barTotalNormal').style.width = `${pctNormal}%`;
+                document.getElementById('barTotalCAH').style.width = `${pctCAH}%`;
+                document.getElementById('labelTotalNormal').textContent = `${pctNormal}%`;
+                document.getElementById('labelTotalCAH').textContent = `${pctCAH}%`;
+
+            } catch (error) {
+                const tbody = document.getElementById('finalTableBody');
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td colspan="5" style="color: red; text-align: center;">Error al cargar los datos: ${error.message}</td>`;
+                tbody.appendChild(tr);
+            }
+        }
+
+        // Abrir modal con detalles del asesor
+        function abrirModal(asesor) {
+            const modal = document.getElementById('detailModal');
+            const modalNombre = document.getElementById('modalAsesorNombre');
+            const modalBody = document.getElementById('modalTableBody');
+            const radios = document.querySelectorAll('input[name="filter"]');
+
+            modalNombre.textContent = `${asesor.nombre} (${asesor.codigo})`;
+            modal.style.display = 'block';
+
+            function renderTable(filterValue) {
+                modalBody.innerHTML = '';
+                const filteredOps = asesor.operaciones.filter(op => {
+                    if (filterValue === 'all') return true;
+                    return op.via_des === filterValue;
+                });
+
+                if (filteredOps.length === 0) {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = '<td colspan="4" style="text-align: center; color: #999;">No hay operaciones</td>';
+                    modalBody.appendChild(tr);
+                    return;
+                }
+
+                filteredOps.forEach(op => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${op.nrooperacion || 'N/A'}</td>
+                        <td>${op.nombre || 'Sin nombre'}</td>
+                        <td>${op.via_des || 'N/A'}</td>
+                        <td>${excelDateToJSDate(op.apertura)}</td>
+                    `;
+                    modalBody.appendChild(tr);
+                });
+            }
+
+            renderTable('all');
+            radios.forEach(radio => {
+                radio.onchange = () => renderTable(radio.value);
+            });
+        }
+
+        // Cerrar modal
+        document.querySelector('.close').onclick = function() {
+            document.getElementById('detailModal').style.display = 'none';
+        };
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('detailModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        };
+
+        // Iniciar carga
+        diagnosticar();
+    </script>
+</body>
+</html>

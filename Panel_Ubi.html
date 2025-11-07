@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Panel de Funcionario</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --primary-hover: #2980b9;
+            --dark-bg: #1a1a2e;
+            --card-bg: #16213e;
+            --text-primary: #f5f5f5;
+            --text-secondary: #b8bec5;
+            --accent: #e94560;
+            --success: #2ecc71;
+            --error: #e74c3c;
+            --warning: #f39c12;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --button-bg: rgba(255, 255, 255, 0.1);
+            --button-hover-bg: rgba(255, 255, 255, 0.2);
+        }
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            -webkit-text-size-adjust: none;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Header */
+        .header {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 20px;
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            animation: fadeIn 0.5s ease-in-out;
+            position: relative;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .back-button {
+            position: absolute;
+            left: 20px;
+            top: 20px;
+            background: var(--button-bg);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+        
+        .back-button:hover {
+            background: var(--button-hover-bg);
+            transform: rotate(360deg);
+        }
+        
+        .user-info {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .user-info strong {
+            color: var(--primary-color);
+        }
+        
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .actions button {
+            font-size: 14px;
+            padding: 10px 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        /* Filtros */
+        .filter-section {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            animation: fadeIn 0.6s ease-in-out;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .filter-group label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+        
+        .filter-group input, .filter-group select {
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            font-size: 14px;
+            background-color: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+        
+        .filter-group input:focus, .filter-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        /* Estilos para el desplegable del filtro de grupo */
+        .filter-group select {
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f5f5f5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
+            padding-right: 40px;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+        }
+        
+        .filter-group select option {
+            background-color: var(--card-bg);
+            color: var(--text-primary);
+        }
+        
+        .filter-info {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-style: italic;
+            margin-top: 10px;
+        }
+        
+        /* Notificación */
+        .notification {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            display: none;
+            animation: slideIn 0.4s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .notification.success {
+            background-color: rgba(46, 204, 113, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            border-left: 4px solid var(--success);
+        }
+        
+        .notification.error {
+            background-color: rgba(231, 76, 60, 0.15);
+            color: var(--error);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+            border-left: 4px solid var(--error);
+        }
+        
+        /* Carga */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid var(--primary-color);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Tabla */
+        #tableContainer {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            animation: fadeIn 0.7s ease-in-out;
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        th {
+            background-color: rgba(52, 152, 219, 0.15);
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text-primary);
+            position: sticky;
+            top: 0;
+        }
+        
+        tr:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            transition: background-color 0.3s ease;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: nowrap;
+        }
+        
+        .edit-btn, .delete-btn {
+            padding: 6px 10px;
+            font-size: 12px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            overflow: auto;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        .modal-content {
+            background-color: var(--card-bg);
+            margin: 5% auto;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+            width: 90%;
+            max-width: 800px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            animation: slideUp 0.4s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .close {
+            color: var(--text-secondary);
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .close:hover {
+            color: var(--error);
+        }
+        
+        /* Formularios */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            font-size: 14px;
+            background-color: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        input.uppercase {
+            text-transform: uppercase;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .map-container {
+            height: 250px;
+            margin: 15px 0;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .location-info {
+            margin: 15px 0;
+            padding: 12px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            border-left: 3px solid var(--primary-color);
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+        
+        /* Botones */
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .refresh-btn { 
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover)); 
+            color: white; 
+        }
+        .refresh-btn:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .add-btn { 
+            background: linear-gradient(135deg, var(--success), #27ae60); 
+            color: white; 
+        }
+        .add-btn:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4);
+        }
+        
+        .print-btn { 
+            background: linear-gradient(135deg, #ff9800, #e67e22); 
+            color: white; 
+        }
+        .print-btn:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.4);
+        }
+        
+        .clear-filter-btn { 
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d); 
+            color: white; 
+        }
+        .clear-filter-btn:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(149, 165, 166, 0.4);
+        }
+        
+        .delete-all-btn { 
+            background: linear-gradient(135deg, var(--error), #c0392b); 
+            color: white; 
+        }
+        .delete-all-btn:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+        
+        .edit-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+        .edit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(52, 152, 219, 0.3);
+        }
+        
+        .delete-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        .delete-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(231, 76, 60, 0.3);
+        }
+        
+        /* Títulos */
+        h1, h2 {
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        h1:after, h2:after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent));
+            border-radius: 3px;
+        }
+        
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        /* Impresión */
+        @media print {
+            body {
+                background-color: white;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                margin: 0;
+                padding: 0;
+            }
+            .container {
+                max-width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            h1 {
+                display: none !important;
+            }
+            .header, .filter-section, .loading, .notification, .actions, .modal, .location-info {
+                display: none !important;
+            }
+            #tableContainer {
+                box-shadow: none;
+                overflow: visible;
+                background-color: white;
+                margin: 0;
+                padding: 0;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                page-break-inside: auto;
+                color: black;
+                line-height: 1; /* Reducido aún más para eliminar espacio entre líneas */
+                table-layout: fixed;
+                margin: 0;
+            }
+            th, td {
+                padding: 1px 3px; /* Reducido al mínimo para eliminar espacio innecesario */
+                text-align: left;
+                border: 0.5px solid #ddd; /* Bordes más finos */
+                color: black;
+                vertical-align: top;
+                line-height: 1; /* Reducido aún más para eliminar espacio entre líneas */
+                font-size: var(--print-font-size, 10px); /* Aplicar tamaño de fuente a todas las celdas */
+            }
+            thead th {
+                font-weight: bold;
+                background-color: #f8f9fa !important;
+                border: 0.5px solid #ddd; /* Bordes más finos */
+                color: black;
+                text-transform: uppercase;
+                font-size: calc(var(--print-font-size, 10px) - 1px);
+                letter-spacing: 0.5px;
+                padding: 2px 3px; /* Padding mínimo para encabezados */
+            }
+            tbody tr:nth-child(even) {
+                background-color: #f9f9f9;
+            }
+            tbody tr:nth-child(odd) {
+                background-color: white;
+            }
+            tbody td {
+                border: 0.5px solid #ddd; /* Bordes más finos */
+            }
+            tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+            .empty-state {
+                font-size: var(--print-font-size, 10px);
+            }
+            /* Configuración de página: hoja carta (8.5 x 11 pulgadas) vertical */
+            @page {
+                size: 8.5in 11in portrait;
+                margin: 0.5cm; /* Márgenes mínimos para máximo espacio */
+            }
+            /* Ocultar en impresión: ID, Grupo, Fecha de Registro y Acciones */
+            #dataTable th:nth-child(1), /* ID */
+            #dataTable td:nth-child(1),
+            #dataTable th:nth-child(6), /* Grupo */
+            #dataTable td:nth-child(6),
+            #dataTable th:nth-child(8), /* Fecha de Registro */
+            #dataTable td:nth-child(8),
+            #dataTable th:nth-child(9), /* Acciones */
+            #dataTable td:nth-child(9) {
+                display: none !important;
+            }
+            
+            /* Ajustar anchos de columnas visibles */
+            #dataTable th:nth-child(2), /* Nombre */
+            #dataTable td:nth-child(2) {
+                width: 20%;
+                font-weight: 600;
+            }
+            
+            #dataTable th:nth-child(3), /* Comentario */
+            #dataTable td:nth-child(3) {
+                width: 45%; /* Más ancho para comentarios multilínea */
+                word-wrap: break-word;
+                white-space: pre-wrap;
+                overflow: visible;
+                text-overflow: clip;
+                line-height: 1; /* Reducido aún más para eliminar espacio entre líneas */
+                max-height: none;
+            }
+            
+            #dataTable th:nth-child(4), /* Latitud */
+            #dataTable td:nth-child(4) {
+                width: 12%;
+                text-align: center;
+            }
+            
+            #dataTable th:nth-child(5), /* Longitud */
+            #dataTable td:nth-child(5) {
+                width: 12%;
+                text-align: center;
+            }
+            
+            #dataTable th:nth-child(7), /* Tipo de Dirección */
+            #dataTable td:nth-child(7) {
+                width: 11%;
+                text-align: center;
+            }
+            
+            /* Añadir un título personalizado para la impresión */
+            body:before {
+                content: "REPORTE DE CLIENTES";
+                display: block;
+                text-align: center;
+                font-size: calc(var(--print-font-size, 10px) + 6px);
+                font-weight: bold;
+                margin-bottom: 3px; /* Margen mínimo */
+                text-transform: uppercase;
+                letter-spacing: 1px;
+            }
+            
+            /* Añadir pie de página con fecha */
+            body:after {
+                content: "Fecha de impresión: " attr(data-date);
+                display: block;
+                text-align: right;
+                font-size: calc(var(--print-font-size, 10px) - 1px);
+                margin-top: 3px; /* Margen mínimo */
+                color: #666;
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                padding: 15px;
+            }
+            .actions {
+                justify-content: center;
+            }
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+                padding: 20px;
+            }
+            .form-row {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .map-container {
+                height: 200px;
+            }
+            table {
+                font-size: 12px;
+            }
+            th, td {
+                padding: 8px 10px;
+            }
+            .action-buttons {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+        
+        /* Ocultar ID solo en pantalla */
+        @media screen {
+            #dataTable th:nth-child(1),
+            #dataTable td:nth-child(1) {
+                display: none;
+            }
+        }
+        
+        /* Estilo para el campo de tipo de dirección en el modal de agregar cliente */
+        #addTipoDireccion {
+            background-color: var(--card-bg) !important;
+            color: var(--text-primary) !important;
+        }
+
+        /* Estilo para el campo de tipo de dirección en el modal de editar cliente */
+        #editTipoDireccion {
+            background-color: var(--card-bg) !important;
+            color: var(--text-primary) !important;
+        }
+    </style>
+</head>
+<body data-date="">
+    <!-- Modal de inicio -->
+    <div id="loginModal" class="modal" style="display: block;">
+        <div class="modal-content">
+            <h2>Acceso al Panel de Funcionario</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="asesorInput">Nombre del Funcionario:</label>
+                    <input type="text" id="asesorInput" placeholder="Ingrese su nombre completo" required style="text-transform: uppercase;">
+                </div>
+                <button type="submit">Ingresar</button>
+            </form>
+        </div>
+    </div>
+    <div id="mainPanel" class="container hidden">
+        <h1>Panel de Funcionario</h1>
+        <div class="header">
+            <button class="back-button" onclick="window.location.href='index.html'" aria-label="Volver al inicio">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="user-info">
+                Asesor: <strong id="asesorDisplay"></strong>
+            </div>
+            <div class="actions">
+                <button class="refresh-btn" onclick="loadData()">Actualizar</button>
+                <button class="add-btn" onclick="openAddModal()">Agregar Cliente</button>
+                <button class="print-btn" onclick="prepareAndPrint()">Imprimir</button>
+            </div>
+        </div>
+        <div class="filter-section">
+            <div class="filter-group">
+                <label for="grupoFilter">Filtrar por Grupo:</label>
+                <select id="grupoFilter" onchange="filterByGroup()">
+                    <option value="">Todos los grupos</option>
+                </select>
+                <label for="fontSizeInput">Tamaño de fuente para impresión (px):</label>
+                <input type="number" id="fontSizeInput" min="6" max="16" value="10" placeholder="Ingrese tamaño de fuente">
+                <div style="display: flex; gap: 10px;">
+                    <button class="clear-filter-btn" onclick="clearFilter()">Limpiar</button>
+                    <button class="delete-all-btn" onclick="deleteAllFiltered()">Eliminar Todos</button>
+                </div>
+            </div>
+            <div class="filter-info" id="filterInfo">
+                Mostrando todos los clientes de <strong id="asesorFilterInfo"></strong>
+            </div>
+        </div>
+        <div id="notification" class="notification"></div>
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Cargando datos...</p>
+        </div>
+        <div id="tableContainer">
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Comentario</th>
+                        <th>Latitud</th>
+                        <th>Longitud</th>
+                        <th>Grupo</th>
+                        <th>Tipo de Dirección</th>
+                        <th>Fecha Registro</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Datos dinámicos -->
+                </tbody>
+            </table>
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <p>No se encontraron clientes para este asesor y grupo.</p>
+            </div>
+        </div>
+    </div>
+    <!-- Modal: Agregar Cliente -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAddModal()">&times;</span>
+            <h2>Agregar Nuevo Cliente</h2>
+            <form id="addForm">
+                <div class="form-group">
+                    <label for="addNombre">Nombre:</label>
+                    <input type="text" id="addNombre" required class="uppercase" inputmode="text">
+                </div>
+                <div class="form-group">
+                    <label for="addComentario">Comentario:</label>
+                    <textarea id="addComentario" class="uppercase"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="addGrupo">Grupo:</label>
+                    <input type="text" id="addGrupo" placeholder="Grupo del cliente" required class="uppercase" inputmode="text">
+                </div>
+                <div class="form-group">
+                    <label for="addTipoDireccion">Tipo de Dirección:</label>
+                    <select id="addTipoDireccion">
+                        <option value="">Seleccione (opcional)</option>
+                        <option value="DOMICILIO">Domicilio</option>
+                        <option value="TRABAJO">Trabajo</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Ubicación (clic o arrastra marcador):</label>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="addLatitud">Latitud:</label>
+                            <input type="text" id="addLatitud" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="addLongitud">Longitud:</label>
+                            <input type="text" id="addLongitud" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="map-container">
+                    <div id="addMap" style="width: 100%; height: 100%;"></div>
+                </div>
+                <div class="location-info">
+                    <p><strong>Consejo:</strong> Haz clic o arrastra el marcador en el mapa para establecer la ubicación.</p>
+                </div>
+                <button type="submit">Guardar Cliente</button>
+            </form>
+        </div>
+    </div>
+    <!-- Modal: Editar Cliente -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEditModal()">&times;</span>
+            <h2>Editar Cliente</h2>
+            <form id="editForm">
+                <div class="form-group">
+                    <label for="editNombre">Nombre:</label>
+                    <input type="text" id="editNombre" required class="uppercase">
+                </div>
+                <div class="form-group">
+                    <label for="editComentario">Comentario:</label>
+                    <textarea id="editComentario" class="uppercase"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="editGrupo">Grupo:</label>
+                    <input type="text" id="editGrupo" required class="uppercase">
+                </div>
+                <div class="form-group">
+                    <label for="editTipoDireccion">Tipo de Dirección:</label>
+                    <select id="editTipoDireccion">
+                        <option value="">Seleccione (opcional)</option>
+                        <option value="DOMICILIO">Domicilio</option>
+                        <option value="TRABAJO">Trabajo</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editLatitud">Latitud:</label>
+                    <input type="text" id="editLatitud" required>
+                </div>
+                <div class="form-group">
+                    <label for="editLongitud">Longitud:</label>
+                    <input type="text" id="editLongitud" required>
+                </div>
+                <div class="map-container">
+                    <div id="editMap" style="width: 100%; height: 100%;"></div>
+                </div>
+                <input type="hidden" id="editId">
+                <button type="submit">Guardar Cambios</button>
+            </form>
+        </div>
+    </div>
+    <!-- Modal: Eliminar Todos -->
+    <div id="deleteAllModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeDeleteAllModal()">&times;</span>
+            <h2>Confirmar Eliminación</h2>
+            <p>¿Está seguro de que desea eliminar todos los registros filtrados? Esta acción no se puede deshacer.</p>
+            <p><strong>Registros a eliminar: <span id="countToDelete">0</span></strong></p>
+            <div style="text-align: right; margin-top: 20px;">
+                <button class="clear-filter-btn" onclick="closeDeleteAllModal()">Cancelar</button>
+                <button class="delete-all-btn" onclick="confirmDeleteAll()">Eliminar Todos</button>
+            </div>
+        </div>
+    </div>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
+    <!-- Google Maps API -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAnrwr9QeBO5QlX4b6qQ-zlVVf-tYAwv-M&libraries=places&callback=initMap" async defer></script>
+    <script>
+        // Configuración Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyB6qLXlXeqUt8SGUs29Eqw_Fi8SJLs10f0",
+            authDomain: "clientes-e649c.firebaseapp.com",
+            projectId: "clientes-e649c",
+            storageBucket: "clientes-e649c.firebasestorage.app",
+            messagingSenderId: "952822567767",
+            appId: "1:952822567767:web:7d5e27eeb0f67a5516a412",
+            measurementId: "G-TZ58YR9T1K"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        // Variables
+        let asesor = '';
+        let grupoFilter = '';
+        let clientesData = [];
+        let filteredData = [];
+        let editMap, editMarker, addMap, addMarker;
+        const DEFAULT_LOCATION = { lat: -17.3965, lng: -66.1556 };
+        
+        // Función auxiliar para obtener elementos de forma segura
+        function getElement(id) {
+            const element = document.getElementById(id);
+            if (!element) {
+                console.error(`Elemento con ID '${id}' no encontrado en el DOM`);
+                return null;
+            }
+            return element;
+        }
+        
+        // Función auxiliar para mostrar notificaciones de forma segura
+        function showNotification(msg, type) {
+            const n = getElement('notification');
+            if (!n) {
+                console.error("No se pudo mostrar la notificación: elemento 'notification' no encontrado");
+                alert(msg); // Usar alert como fallback
+                return;
+            }
+            n.textContent = msg;
+            n.className = `notification ${type}`;
+            n.style.display = "block";
+            setTimeout(() => {
+                if (n) n.style.display = "none";
+            }, 5000);
+        }
+        
+        // Inicializar mapa
+        function initMap() {
+            const editMapElement = getElement('editMap');
+            if (editMapElement) {
+                editMap = new google.maps.Map(editMapElement, {
+                    center: DEFAULT_LOCATION,
+                    zoom: 15,
+                    styles: [
+                        {elementType: 'geometry', stylers: [{color: '#242f3e'}]},
+                        {elementType: 'labels.text.stroke', stylers: [{color: '#242f3e'}]},
+                        {elementType: 'labels.text.fill', stylers: [{color: '#746855'}]},
+                        {
+                          featureType: 'water',
+                          elementType: 'geometry',
+                          stylers: [{color: '#17263c'}]
+                        },
+                        {
+                          featureType: 'water',
+                          elementType: 'labels.text.fill',
+                          stylers: [{color: '#515c6d'}]
+                        },
+                        {
+                          featureType: 'water',
+                          elementType: 'labels.text.stroke',
+                          stylers: [{color: '#17263c'}]
+                        }
+                    ]
+                });
+            }
+        }
+        
+        // Mostrar mapa en edición
+        function showEditMap(lat, lng) {
+            const editMapElement = getElement('editMap');
+            if (!editMapElement) {
+                showNotification("Error: No se pudo cargar el mapa de edición", "error");
+                return;
+            }
+            
+            editMap = new google.maps.Map(editMapElement, {
+                center: { lat: parseFloat(lat), lng: parseFloat(lng) },
+                zoom: 15,
+                styles: [
+                    {elementType: 'geometry', stylers: [{color: '#242f3e'}]},
+                    {elementType: 'labels.text.stroke', stylers: [{color: '#242f3e'}]},
+                    {elementType: 'labels.text.fill', stylers: [{color: '#746855'}]},
+                    {
+                      featureType: 'water',
+                      elementType: 'geometry',
+                      stylers: [{color: '#17263c'}]
+                    },
+                    {
+                      featureType: 'water',
+                      elementType: 'labels.text.fill',
+                      stylers: [{color: '#515c6d'}]
+                    },
+                    {
+                      featureType: 'water',
+                      elementType: 'labels.text.stroke',
+                      stylers: [{color: '#17263c'}]
+                    }
+                    ]
+            });
+            
+            editMarker = new google.maps.Marker({
+                map: editMap,
+                draggable: true,
+                position: { lat: parseFloat(lat), lng: parseFloat(lng) }
+            });
+            
+            editMarker.addListener('dragend', e => {
+                const latInput = getElement('editLatitud');
+                const lngInput = getElement('editLongitud');
+                if (latInput && lngInput) {
+                    latInput.value = e.latLng.lat();
+                    lngInput.value = e.latLng.lng();
+                }
+            });
+            
+            editMap.addListener('click', e => {
+                const latInput = getElement('editLatitud');
+                const lngInput = getElement('editLongitud');
+                if (latInput && lngInput) {
+                    editMarker.setPosition(e.latLng);
+                    latInput.value = e.latLng.lat();
+                    lngInput.value = e.latLng.lng();
+                }
+            });
+        }
+        
+        // Mostrar mapa en agregar
+        function showAddMap(lat, lng) {
+            const addMapElement = getElement('addMap');
+            if (!addMapElement) {
+                showNotification("Error: No se pudo cargar el mapa para agregar", "error");
+                return;
+            }
+            
+            addMap = new google.maps.Map(addMapElement, {
+                center: { lat, lng },
+                zoom: 15,
+                styles: [
+                    {elementType: 'geometry', stylers: [{color: '#242f3e'}]},
+                    {elementType: 'labels.text.stroke', stylers: [{color: '#242f3e'}]},
+                    {elementType: 'labels.text.fill', stylers: [{color: '#746855'}]},
+                    {
+                      featureType: 'water',
+                      elementType: 'geometry',
+                      stylers: [{color: '#17263c'}]
+                    },
+                    {
+                      featureType: 'water',
+                      elementType: 'labels.text.fill',
+                      stylers: [{color: '#515c6d'}]
+                    },
+                    {
+                      featureType: 'water',
+                      elementType: 'labels.text.stroke',
+                      stylers: [{color: '#17263c'}]
+                    }
+                    ]
+            });
+            
+            addMarker = new google.maps.Marker({
+                map: addMap,
+                draggable: true,
+                position: { lat, lng }
+            });
+            
+            addMarker.addListener('dragend', e => {
+                const latInput = getElement('addLatitud');
+                const lngInput = getElement('addLongitud');
+                if (latInput && lngInput) {
+                    latInput.value = e.latLng.lat();
+                    lngInput.value = e.latLng.lng();
+                }
+            });
+            
+            addMap.addListener('click', e => {
+                const latInput = getElement('addLatitud');
+                const lngInput = getElement('addLongitud');
+                if (latInput && lngInput) {
+                    addMarker.setPosition(e.latLng);
+                    latInput.value = e.latLng.lat();
+                    lngInput.value = e.latLng.lng();
+                }
+            });
+        }
+        
+        // Cargar grupos disponibles
+        function loadGrupos() {
+            const grupoSelect = getElement('grupoFilter');
+            if (!grupoSelect) return;
+            
+            // Guardar el valor actual seleccionado
+            const currentValue = grupoSelect.value;
+            
+            // Limpiar el select excepto la primera opción
+            while (grupoSelect.options.length > 1) {
+                grupoSelect.remove(1);
+            }
+            
+            // Obtener grupos únicos de Firebase
+            db.collection("clientes")
+                .where("asesor", "==", asesor)
+                .get()
+                .then(snapshot => {
+                    const grupos = new Set();
+                    snapshot.forEach(doc => {
+                        const d = doc.data();
+                        const grupo = d.grupo;
+                        if (grupo) {
+                            grupos.add(grupo.toUpperCase());
+                        }
+                    });
+                    
+                    // Convertir a array y ordenar
+                    const gruposArray = Array.from(grupos).sort();
+                    
+                    // Agregar opciones al select
+                    gruposArray.forEach(grupo => {
+                        const option = document.createElement('option');
+                        option.value = grupo;
+                        option.textContent = grupo;
+                        grupoSelect.appendChild(option);
+                    });
+                    
+                    // Restaurar el valor seleccionado si existe
+                    if (currentValue && gruposArray.includes(currentValue)) {
+                        grupoSelect.value = currentValue;
+                    }
+                })
+                .catch(error => {
+                    console.error("Error al cargar grupos:", error);
+                    showNotification("Error al cargar grupos: " + getErrorMessage(error), "error");
+                });
+        }
+        
+        // Abrir modal de agregar
+        function openAddModal() {
+            const lat = DEFAULT_LOCATION.lat;
+            const lng = DEFAULT_LOCATION.lng;
+            
+            const nombreInput = getElement('addNombre');
+            const comentarioInput = getElement('addComentario');
+            const grupoInput = getElement('addGrupo');
+            const tipoDireccionInput = getElement('addTipoDireccion');
+            const latInput = getElement('addLatitud');
+            const lngInput = getElement('addLongitud');
+            const modal = getElement('addModal');
+            
+            if (nombreInput) nombreInput.value = '';
+            if (comentarioInput) comentarioInput.value = '';
+            if (grupoInput) grupoInput.value = grupoFilter || '';
+            if (tipoDireccionInput) tipoDireccionInput.value = '';
+            if (latInput) latInput.value = lat;
+            if (lngInput) lngInput.value = lng;
+            
+            showAddMap(lat, lng);
+            if (modal) modal.style.display = 'block';
+        }
+        
+        // Cerrar modales
+        function closeAddModal() { 
+            const modal = getElement('addModal');
+            if (modal) modal.style.display = 'none'; 
+        }
+        function closeEditModal() { 
+            const modal = getElement('editModal');
+            if (modal) modal.style.display = 'none'; 
+        }
+        function closeDeleteAllModal() { 
+            const modal = getElement('deleteAllModal');
+            if (modal) modal.style.display = 'none'; 
+        }
+        
+        // Guardar nuevo cliente
+        function saveNewClient() {
+            const nombreInput = getElement('addNombre');
+            const comentarioInput = getElement('addComentario');
+            const grupoInput = getElement('addGrupo');
+            const tipoDireccionInput = getElement('addTipoDireccion');
+            const latInput = getElement('addLatitud');
+            const lngInput = getElement('addLongitud');
+            
+            if (!nombreInput || !grupoInput || !latInput || !lngInput) {
+                showNotification("Error: Faltan campos obligatorios en el formulario", "error");
+                return;
+            }
+            
+            const nombre = nombreInput.value.trim();
+            const comentario = comentarioInput.value.trim();
+            const grupo = grupoInput.value.trim();
+            const tipoDireccion = tipoDireccionInput.value || 'SIN TIPO';
+            const latitud = parseFloat(latInput.value);
+            const longitud = parseFloat(lngInput.value);
+            
+            if (!nombre || !grupo || isNaN(latitud) || isNaN(longitud)) {
+                showNotification("Complete todos los campos obligatorios.", "error");
+                return;
+            }
+            
+            const loading = getElement('loading');
+            if (loading) loading.style.display = "block";
+            
+            db.collection("clientes").add({
+                nombre: nombre,
+                comentario: comentario || 'SIN COMENTARIO',
+                latitud: latitud,
+                longitud: longitud,
+                grupo: grupo,
+                asesor: asesor,
+                tipoDireccion: tipoDireccion,
+                fechaRegistro: new Date()
+            })
+            .then(() => {
+                showNotification("Cliente agregado correctamente", "success");
+                closeAddModal();
+                loadData();
+                loadGrupos(); // Recargar grupos después de agregar
+            })
+            .catch(error => {
+                console.error("Error al agregar cliente:", error);
+                showNotification("Error al agregar cliente: " + getErrorMessage(error), "error");
+            })
+            .finally(() => {
+                if (loading) loading.style.display = "none";
+            });
+        }
+        
+        // Editar cliente
+        function updateClient() {
+            const idInput = getElement('editId');
+            const nombreInput = getElement('editNombre');
+            const comentarioInput = getElement('editComentario');
+            const grupoInput = getElement('editGrupo');
+            const tipoDireccionInput = getElement('editTipoDireccion');
+            const latInput = getElement('editLatitud');
+            const lngInput = getElement('editLongitud');
+            
+            if (!idInput || !nombreInput || !grupoInput || !latInput || !lngInput) {
+                showNotification("Error: Faltan campos obligatorios en el formulario", "error");
+                return;
+            }
+            
+            const id = idInput.value;
+            const nombre = nombreInput.value;
+            const comentario = comentarioInput.value;
+            const grupo = grupoInput.value;
+            const tipoDireccion = tipoDireccionInput.value || 'SIN TIPO';
+            const latitud = parseFloat(latInput.value);
+            const longitud = parseFloat(lngInput.value);
+            
+            if (isNaN(latitud) || isNaN(longitud)) {
+                showNotification("Coordenadas inválidas.", "error");
+                return;
+            }
+            
+            const loading = getElement('loading');
+            if (loading) loading.style.display = "block";
+            
+            db.collection("clientes").doc(id).update({
+                nombre,
+                comentario: comentario || 'SIN COMENTARIO',
+                latitud,
+                longitud,
+                grupo,
+                tipoDireccion
+            })
+            .then(() => {
+                showNotification("Cliente actualizado", "success");
+                closeEditModal();
+                loadData();
+                loadGrupos(); // Recargar grupos después de editar
+            })
+            .catch(error => {
+                console.error("Error al actualizar cliente:", error);
+                showNotification("Error al actualizar cliente: " + getErrorMessage(error), "error");
+            })
+            .finally(() => {
+                if (loading) loading.style.display = "none";
+            });
+        }
+        
+        // Eliminar uno
+        function deleteRow(id) {
+            if (!confirm('¿Eliminar este registro?')) return;
+            
+            const loading = getElement('loading');
+            if (loading) loading.style.display = "block";
+            
+            db.collection("clientes").doc(id).delete()
+                .then(() => {
+                    showNotification("Cliente eliminado correctamente", "success");
+                    loadData();
+                    loadGrupos(); // Recargar grupos después de eliminar
+                })
+                .catch(error => {
+                    console.error("Error al eliminar cliente:", error);
+                    showNotification("Error al eliminar cliente: " + getErrorMessage(error), "error");
+                })
+                .finally(() => {
+                    if (loading) loading.style.display = "none";
+                });
+        }
+        
+        // Eliminar todos filtrados
+        function deleteAllFiltered() {
+            if (filteredData.length === 0) {
+                showNotification("No hay registros para eliminar", "error");
+                return;
+            }
+            
+            const countToDeleteElement = getElement('countToDelete');
+            const modal = getElement('deleteAllModal');
+            
+            if (countToDeleteElement) countToDeleteElement.textContent = filteredData.length;
+            if (modal) modal.style.display = 'block';
+        }
+        
+        function confirmDeleteAll() {
+            const loading = getElement('loading');
+            if (loading) loading.style.display = "block";
+            
+            closeDeleteAllModal();
+            
+            const batch = db.batch();
+            filteredData.forEach(c => batch.delete(db.collection("clientes").doc(c.id)));
+            
+            batch.commit()
+                .then(() => {
+                    showNotification(`Se eliminaron ${filteredData.length} registros correctamente`, "success");
+                    loadData();
+                    loadGrupos(); // Recargar grupos después de eliminar todos
+                })
+                .catch(error => {
+                    console.error("Error al eliminar múltiples clientes:", error);
+                    showNotification("Error al eliminar registros: " + getErrorMessage(error), "error");
+                })
+                .finally(() => {
+                    if (loading) loading.style.display = "none";
+                });
+        }
+        
+        // Cargar datos
+        function loadData() {
+            const loading = getElement('loading');
+            const container = getElement('tableContainer');
+            const emptyState = getElement('emptyState');
+            
+            if (!loading || !container || !emptyState) {
+                showNotification("Error: No se pudieron encontrar elementos necesarios en la página", "error");
+                return;
+            }
+            
+            loading.style.display = "block";
+            container.style.display = "none";
+            
+            let query = db.collection("clientes").where("asesor", "==", asesor);
+            if (grupoFilter) query = query.where("grupo", "==", grupoFilter);
+            
+            query.get().then(snapshot => {
+                clientesData = [];
+                snapshot.forEach(doc => {
+                    const d = doc.data();
+                    clientesData.push({
+                        id: doc.id,
+                        nombre: d.nombre,
+                        comentario: d.comentario,
+                        latitud: parseFloat(d.latitud) || 0.0,
+                        longitud: parseFloat(d.longitud) || 0.0,
+                        grupo: d.grupo,
+                        tipoDireccion: d.tipoDireccion || 'SIN TIPO',
+                        fechaRegistro: d.fechaRegistro ? d.fechaRegistro.toDate().toLocaleString() : ''
+                    });
+                });
+                
+                // Ordenar datos por nombre de forma ascendente
+                clientesData.sort((a, b) => {
+                    return a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' });
+                });
+                
+                filteredData = clientesData;
+                renderTable(filteredData);
+                updateFilterInfo();
+            }).catch(error => {
+                console.error("Error al cargar desde Firebase:", error);
+                showNotification("Error al cargar datos: " + getErrorMessage(error), "error");
+                emptyState.style.display = "block";
+            }).finally(() => {
+                loading.style.display = "none";
+                container.style.display = "block";
+            });
+        }
+        
+        // Renderizar tabla
+        function renderTable(data) {
+            const tbody = document.querySelector('#dataTable tbody');
+            const emptyState = getElement('emptyState');
+            
+            if (!tbody || !emptyState) {
+                showNotification("Error: No se pudo encontrar la tabla o el estado vacío", "error");
+                return;
+            }
+            
+            tbody.innerHTML = '';
+            
+            if (data.length === 0) {
+                emptyState.style.display = "block";
+                return;
+            }
+            
+            emptyState.style.display = "none";
+            
+            data.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${r.id.substring(0, 8)}</td>
+                    <td>${r.nombre}</td>
+                    <td>${r.comentario}</td>
+                    <td>${r.latitud.toFixed(6)}</td>
+                    <td>${r.longitud.toFixed(6)}</td>
+                    <td>${r.grupo}</td>
+                    <td>${r.tipoDireccion}</td>
+                    <td>${r.fechaRegistro}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="edit-btn" onclick="openEditModal('${r.id}', '${encodeURIComponent(r.nombre)}', '${encodeURIComponent(r.comentario)}', '${r.grupo}', '${r.latitud}', '${r.longitud}', '${r.tipoDireccion}')">Editar</button>
+                            <button class="delete-btn" onclick="deleteRow('${r.id}')">Eliminar</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+        
+        // Preparar y ordenar datos para impresión
+        function prepareAndPrint() {
+            // Obtener el tamaño de fuente seleccionado
+            const fontSizeInput = getElement('fontSizeInput');
+            const fontSize = fontSizeInput ? parseInt(fontSizeInput.value) || 10 : 10;
+            
+            // Validar que el tamaño esté dentro del rango permitido
+            if (fontSize < 6 || fontSize > 16) {
+                showNotification("El tamaño de fuente debe estar entre 6 y 16 píxeles", "error");
+                return;
+            }
+            
+            // Establecer el tamaño de fuente como variable CSS
+            document.documentElement.style.setProperty('--print-font-size', `${fontSize}px`);
+            
+            // Establecer la fecha actual en el atributo data-date para el pie de página
+            document.body.setAttribute('data-date', new Date().toLocaleDateString());
+            
+            // Ordenar datos por nombre de forma ascendente (aunque ya están ordenados, lo hacemos de nuevo para asegurar)
+            const sortedData = [...filteredData].sort((a, b) => {
+                return a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' });
+            });
+            
+            // Renderizar tabla con datos ordenados
+            renderTable(sortedData);
+            
+            // Pequeña demora para asegurar que se renderice antes de imprimir
+            setTimeout(() => {
+                window.print();
+                
+                // Restaurar vista original después de imprimir
+                setTimeout(() => {
+                    renderTable(filteredData);
+                }, 500);
+            }, 300);
+        }
+        
+        // Filtros
+        function filterByGroup() {
+            const el = getElement('grupoFilter');
+            if (el) {
+                grupoFilter = el.value;
+                loadData();
+            } else {
+                showNotification("Error: No se encontró el campo de filtro", "error");
+            }
+        }
+        
+        function clearFilter() {
+            const el = getElement('grupoFilter');
+            if (el) {
+                el.value = '';
+                grupoFilter = '';
+                loadData();
+            } else {
+                showNotification("Error: No se encontró el campo de filtro", "error");
+            }
+        }
+        
+        function updateFilterInfo() {
+            const el = getElement('filterInfo');
+            const asesorInfo = getElement('asesorFilterInfo');
+            
+            if (el && asesorInfo) {
+                asesorInfo.textContent = asesor;
+                el.innerHTML = grupoFilter
+                    ? `Mostrando clientes de <strong>${asesor}</strong> en grupo <strong>${grupoFilter}</strong> (${filteredData.length})`
+                    : `Mostrando todos los clientes de <strong>${asesor}</strong> (${filteredData.length})`;
+            }
+        }
+        
+        // Abrir edición
+        function openEditModal(id, nombre, comentario, grupo, lat, lng, tipoDireccion) {
+            const idInput = getElement('editId');
+            const nombreInput = getElement('editNombre');
+            const comentarioInput = getElement('editComentario');
+            const grupoInput = getElement('editGrupo');
+            const latInput = getElement('editLatitud');
+            const lngInput = getElement('editLongitud');
+            const tipoDireccionInput = getElement('editTipoDireccion');
+            const modal = getElement('editModal');
+            
+            if (idInput) idInput.value = id;
+            if (nombreInput) nombreInput.value = decodeURIComponent(nombre);
+            if (comentarioInput) comentarioInput.value = decodeURIComponent(comentario) === 'SIN COMENTARIO' ? '' : decodeURIComponent(comentario);
+            if (grupoInput) grupoInput.value = grupo;
+            if (latInput) latInput.value = lat;
+            if (lngInput) lngInput.value = lng;
+            if (tipoDireccionInput) tipoDireccionInput.value = tipoDireccion || '';
+            
+            showEditMap(lat, lng);
+            if (modal) modal.style.display = "block";
+        }
+        
+        // Función para obtener mensajes de error más amigables
+        function getErrorMessage(error) {
+            if (!error) return "Error desconocido";
+            
+            if (error.message) {
+                // Errores comunes de Firebase
+                if (error.message.includes("permission-denied")) {
+                    return "No tiene permisos para realizar esta operación";
+                }
+                if (error.message.includes("unavailable")) {
+                    return "El servicio no está disponible en este momento";
+                }
+                if (error.message.includes("network")) {
+                    return "Error de conexión. Verifique su conexión a internet";
+                }
+                if (error.message.includes("not-found")) {
+                    return "El recurso solicitado no existe";
+                }
+                if (error.message.includes("already-exists")) {
+                    return "El registro ya existe";
+                }
+                if (error.message.includes("invalid-argument")) {
+                    return "Datos inválidos. Verifique la información ingresada";
+                }
+                if (error.message.includes("deadline-exceeded")) {
+                    return "Tiempo de espera agotado. Intente nuevamente";
+                }
+                
+                // Errores de JavaScript comunes
+                if (error.message.includes("Cannot set properties of null")) {
+                    return "Error al cargar la página. Por favor, recargue e intente nuevamente";
+                }
+                if (error.message.includes("is not defined")) {
+                    return "Error en la aplicación. Contacte al administrador";
+                }
+                
+                return error.message;
+            }
+            
+            return "Error desconocido al procesar la solicitud";
+        }
+        
+        // Eventos al cargar
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginForm = getElement('loginForm');
+            if (loginForm) {
+                loginForm.addEventListener('submit', e => {
+                    e.preventDefault();
+                    const asesorInput = getElement('asesorInput');
+                    const asesorDisplay = getElement('asesorDisplay');
+                    const loginModal = getElement('loginModal');
+                    const mainPanel = getElement('mainPanel');
+                    
+                    if (asesorInput) {
+                        asesor = asesorInput.value.trim().toUpperCase();
+                        if (asesor) {
+                            if (asesorDisplay) asesorDisplay.textContent = asesor;
+                            if (loginModal) loginModal.style.display = 'none';
+                            if (mainPanel) mainPanel.classList.remove('hidden');
+                            loadData();
+                            loadGrupos(); // Cargar grupos después de iniciar sesión
+                        }
+                    }
+                });
+            }
+            
+            const closeButtons = document.getElementsByClassName('close');
+            for (let btn of closeButtons) {
+                btn.onclick = () => {
+                    document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
+                };
+            }
+            
+            const editForm = getElement('editForm');
+            if (editForm) {
+                editForm.addEventListener('submit', e => { 
+                    e.preventDefault(); 
+                    updateClient(); 
+                });
+            }
+            
+            const addForm = getElement('addForm');
+            if (addForm) {
+                addForm.addEventListener('submit', e => { 
+                    e.preventDefault(); 
+                    saveNewClient(); 
+                });
+            }
+        });
+        
+        window.addEventListener('load', () => {
+            const modal = getElement('loginModal');
+            const mainPanel = getElement('mainPanel');
+            
+            if (modal && mainPanel && !mainPanel.classList.contains('hidden')) {
+                modal.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

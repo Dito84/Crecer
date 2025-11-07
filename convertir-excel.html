@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Convertir Excel a CSV (por columnas)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f4f4f4;
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    button {
+      padding: 10px 15px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-right: 8px;
+      margin-bottom: 5px;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    button.secondary {
+      background-color: #6c757d;
+    }
+    button.secondary:hover {
+      background-color: #5a6268;
+    }
+    button.danger {
+      background-color: #28a745;
+    }
+    button.danger:hover {
+      background-color: #218838;
+    }
+    #columnas {
+      display: none;
+    }
+    .checkbox-group {
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 4px;
+    }
+    .checkbox-group label {
+      font-weight: normal;
+      display: block;
+      margin: 5px 0;
+    }
+    .actions {
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Convertir Excel a CSV por Columnas</h1>
+
+  <div class="form-group">
+    <label for="archivo">Selecciona un archivo Excel (.xlsx o .xls)</label>
+    <input type="file" id="archivo" accept=".xlsx, .xls" />
+  </div>
+
+  <div id="columnas" class="form-group">
+    <div class="actions">
+      <button id="seleccionarTodo" type="button">✅ Seleccionar todas</button>
+      <button id="deseleccionarTodo" type="button" class="secondary">❌ Deseleccionar todas</button>
+      <button id="seleccionarGrupo" type="button" class="danger">📌 Seleccionar Grupo BC</button>
+      <button id="seleccionarCredito" type="button" class="secondary">🏦 CRED. INDIVIDUAL</button>
+    </div>
+
+    <label>Selecciona las columnas a incluir en el CSV:</label>
+    <div class="checkbox-group" id="checkboxes"></div>
+
+    <button id="generarCSV">Generar y Descargar CSV</button>
+    <button id="generarCSVFecha" class="danger">📅 CSV con Fechas solo BC</button>
+  </div>
+</div>
+
+<script>
+  const archivoInput = document.getElementById('archivo');
+  const columnasDiv = document.getElementById('columnas');
+  const checkboxesDiv = document.getElementById('checkboxes');
+  const generarBtn = document.getElementById('generarCSV');
+  const generarBtnFecha = document.getElementById('generarCSVFecha');
+  const seleccionarTodoBtn = document.getElementById('seleccionarTodo');
+  const deseleccionarTodoBtn = document.getElementById('deseleccionarTodo');
+  const seleccionarGrupoBtn = document.getElementById('seleccionarGrupo');
+  const seleccionarCreditoBtn = document.getElementById('seleccionarCredito');
+
+  let hojaDatos = [];
+  let encabezados = [];
+  let nombreBase = "datos"; // Nombre por defecto
+
+  // Formatear fecha como dd/mm/yyyy
+  function formatearFechaJS(fechaNum) {
+    if (!fechaNum) return "";
+    const fecha = XLSX.SSF.parse_date_code(fechaNum);
+    if (!fecha || !fecha.y || !fecha.m || !fecha.d) return "";
+    const date = new Date(fecha.y, fecha.m - 1, fecha.d);
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
+  }
+
+  archivoInput.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Extraer nombre base (sin extensión)
+    nombreBase = file.name.replace(/\.(xlsx|xls)$/i, '');
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const firstSheet = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[firstSheet];
+
+      const json = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+      if (json.length === 0) {
+        alert("El archivo está vacío.");
+        return;
+      }
+
+      encabezados = json[0]; // Primera fila = encabezados
+      hojaDatos = json.slice(1); // Datos sin encabezados
+
+      // Limpiar checkboxes
+      checkboxesDiv.innerHTML = '';
+
+      // Crear checkboxes para cada columna
+      encabezados.forEach((col, index) => {
+        const label = document.createElement('label');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.value = index;
+        checkbox.checked = true;
+        label.appendChild(checkbox);
+        label.appendChild(document.createTextNode(` ${col}`));
+        checkboxesDiv.appendChild(label);
+      });
+
+      columnasDiv.style.display = 'block';
+    };
+    reader.readAsArrayBuffer(file);
+  });
+
+  // Botón: Seleccionar todas
+  seleccionarTodoBtn.addEventListener('click', function() {
+    const checkboxes = checkboxesDiv.querySelectorAll('input[type="checkbox"]');
+    checkboxes.forEach(cb => cb.checked = true);
+  });
+
+  // Botón: Deseleccionar todas
+  deseleccionarTodoBtn.addEventListener('click', function() {
+    const checkboxes = checkboxesDiv.querySelectorAll('input[type="checkbox"]');
+    checkboxes.forEach(cb => cb.checked = false);
+  });
+
+  // Botón: Seleccionar Grupo predeterminado
+  seleccionarGrupoBtn.addEventListener('click', function() {
+    const nombresDeseados = ["codigo", "nrooperacion", "nombre", "nciclo", "apertura", "cierre", "casesor"];
+    const checkboxes = checkboxesDiv.querySelectorAll('input[type="checkbox"]');
+    
+    checkboxes.forEach(cb => {
+      const colName = encabezados[parseInt(cb.value)].toLowerCase().trim();
+      cb.checked = nombresDeseados.includes(colName);
+    });
+  });
+
+  // Botón: CRED. INDIVIDUAL
+  seleccionarCreditoBtn.addEventListener('click', function() {
+    const nombresCredito = ["casesor", "nprestamo", "ccliente", "nombre"];
+    const checkboxes = checkboxesDiv.querySelectorAll('input[type="checkbox"]');
+    
+    checkboxes.forEach(cb => {
+      const colName = encabezados[parseInt(cb.value)].toLowerCase().trim();
+      cb.checked = nombresCredito.includes(colName);
+    });
+  });
+
+  // Función común para generar CSV
+  function generarCSVConFormato(formatoFecha = false) {
+    const seleccionados = Array.from(checkboxesDiv.querySelectorAll('input:checked')).map(cb => parseInt(cb.value));
+    if (seleccionados.length === 0) {
+      alert("Por favor selecciona al menos una columna.");
+      return;
+    }
+
+    const headersCSV = seleccionados.map(idx => encabezados[idx]);
+    const dataCSV = hojaDatos.map(row => {
+      return seleccionados.map(idx => {
+        let val = row[idx] !== undefined ? row[idx] : "";
+
+        // Formato de fecha si aplica
+        const colName = encabezados[idx].toLowerCase().trim();
+        if (formatoFecha && (colName === "apertura" || colName === "cierre")) {
+          if (typeof val === "number") {
+            val = formatearFechaJS(val);
+          } else if (val instanceof Date) {
+            val = formatearFechaJS(XLSX.utils.encode_date(val));
+          } else {
+            const parsed = Date.parse(val);
+            if (!isNaN(parsed)) {
+              const d = new Date(parsed);
+              const day = String(d.getDate()).padStart(2, '0');
+              const month = String(d.getMonth() + 1).padStart(2, '0');
+              const year = d.getFullYear();
+              val = `${day}/${month}/${year}`;
+            } else {
+              val = String(val);
+            }
+          }
+        }
+
+        const str = String(val).replace(/"/g, '""');
+        return `"${str}"`;
+      }).join(",");
+    });
+
+    dataCSV.unshift(headersCSV.join(",")); // Encabezados
+    const csvContent = dataCSV.join("\n");
+    const blob = new Blob([`\uFEFF${csvContent}`], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+
+    // 🔥 Aquí está el cambio: usar el nombre del archivo original
+    const extension = formatoFecha ? '_fechas.csv' : '.csv';
+    a.download = `${nombreBase}${extension}`; // Ej: clientes_banca.csv o clientes_banca_fechas.csv
+
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // Generar CSV normal
+  generarBtn.addEventListener('click', function() {
+    generarCSVConFormato(false);
+  });
+
+  // Generar CSV con fechas formateadas
+  generarBtnFecha.addEventListener('click', function() {
+    generarCSVConFormato(true);
+  });
+</script>
+
+</body>
+</html>

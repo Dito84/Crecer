@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperaciones</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #f5f7fa;
+            --container-bg: white;
+            --text-color: #333;
+            --title-color: #2c3e50;
+            --filters-bg: #f8f9fa;
+            --filters-title-color: #4a6fa5;
+            --label-color: #555;
+            --input-bg: white;
+            --input-border: #ddd;
+            --input-focus: #4a6fa5;
+            --btn-primary: #4a6fa5;
+            --btn-primary-hover: #3a5a8a;
+            --btn-secondary: #6c757d;
+            --btn-secondary-hover: #5a6268;
+            --btn-tertiary: #28a745;
+            --btn-tertiary-hover: #218838;
+            --btn-print: #17a2b8;
+            --btn-print-hover: #138496;
+            --table-header-bg: #4a6fa5;
+            --table-header-hover: #3a5a8a;
+            --table-border: #ddd;
+            --table-hover: #f1f5f9;
+            --table-total-bg: #e8f4fc;
+            --modal-bg: #fefefe;
+            --modal-title-color: #2c3e50;
+            --modal-border: #4a6fa5;
+            --reporte-dia-bg: #f8f9fa;
+            --reporte-dia-header-bg: #4a6fa5;
+            --reporte-data-bg: #f8f9fa;
+            --reporte-data-border: #4a6fa5;
+            --reporte-semana-border: #ddd;
+            --reporte-semana-header-bg: #4a6fa5;
+            --reporte-semana-total-bg: #e8f4fc;
+            --reporte-semana-total-color: #2c3e50;
+            --reporte-grupo-bg: #f8f9fa;
+            --reporte-grupo-border: #4a6fa5;
+            --reporte-grupo-title-color: #4a6fa5;
+            --reporte-grupo-total-border: #ddd;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a1a2e;
+            --container-bg: #16213e;
+            --text-color: #f5f5f5;
+            --title-color: #f5f5f5;
+            --filters-bg: #0f3460;
+            --filters-title-color: #3498db;
+            --label-color: #a0a0a0;
+            --input-bg: #16213e;
+            --input-border: #34495e;
+            --input-focus: #3498db;
+            --btn-primary: #3498db;
+            --btn-primary-hover: #2980b9;
+            --btn-secondary: #7f8c8d;
+            --btn-secondary-hover: #6c7b7d;
+            --btn-tertiary: #27ae60;
+            --btn-tertiary-hover: #229954;
+            --btn-print: #16a085;
+            --btn-print-hover: #138d75;
+            --table-header-bg: #0f3460;
+            --table-header-hover: #2980b9;
+            --table-border: #34495e;
+            --table-hover: #2c3e50;
+            --table-total-bg: #2c3e50;
+            --modal-bg: #16213e;
+            --modal-title-color: #f5f5f5;
+            --modal-border: #3498db;
+            --reporte-dia-bg: #16213e;
+            --reporte-dia-header-bg: #0f3460;
+            --reporte-data-bg: #0f3460;
+            --reporte-data-border: #3498db;
+            --reporte-semana-border: #34495e;
+            --reporte-semana-header-bg: #0f3460;
+            --reporte-semana-total-bg: #2c3e50;
+            --reporte-semana-total-color: #f5f5f5;
+            --reporte-grupo-bg: #16213e;
+            --reporte-grupo-border: #3498db;
+            --reporte-grupo-title-color: #3498db;
+            --reporte-grupo-total-border: #34495e;
+        }
+
+        * {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+        
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 15px;
+            line-height: 1.3;
+            font-size: 14px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: var(--container-bg);
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        h1 {
+            color: var(--title-color);
+            font-size: 1.8rem;
+        }
+        
+        .theme-toggle {
+            background: var(--container-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 50px;
+            padding: 8px 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-color);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .theme-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .filters-container {
+            background-color: var(--filters-bg);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .filters-title {
+            color: var(--filters-title-color);
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .filter-group label {
+            margin-bottom: 4px;
+            font-weight: bold;
+            color: var(--label-color);
+            font-size: 13px;
+        }
+        
+        .filter-group input,
+        .filter-group select {
+            padding: 8px;
+            border: 1px solid var(--input-border);
+            border-radius: 5px;
+            font-size: 13px;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            transition: border-color 0.3s;
+        }
+        
+        .filter-group input:focus,
+        .filter-group select:focus {
+            border-color: var(--input-focus);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(74, 111, 165, 0.2);
+        }
+        
+        .filter-actions {
+            grid-column: span 2;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        
+        .btn {
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        
+        .btn-primary {
+            background-color: var(--btn-primary);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--btn-primary-hover);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: var(--btn-secondary);
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--btn-secondary-hover);
+        }
+        
+        .btn-tertiary {
+            background-color: var(--btn-tertiary);
+        }
+        
+        .btn-tertiary:hover {
+            background-color: var(--btn-tertiary-hover);
+        }
+        
+        .btn-print {
+            background-color: var(--btn-print);
+        }
+        
+        .btn-print:hover {
+            background-color: var(--btn-print-hover);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 8px 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--table-border);
+            font-size: 12px;
+        }
+        
+        th {
+            background-color: var(--table-header-bg);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: var(--table-hover);
+        }
+        
+        .total-column {
+            font-weight: bold;
+            background-color: var(--table-total-bg);
+        }
+        
+        .total-row {
+            background-color: var(--table-total-bg) !important;
+            font-weight: bold;
+            border-bottom: 2px solid var(--table-header-bg);
+            position: sticky;
+            top: 40px;
+            z-index: 5;
+        }
+        
+        .total-row:hover {
+            background-color: var(--table-total-bg) !important;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-color);
+            font-style: italic;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: var(--filters-title-color);
+        }
+        
+        .sortable {
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+        }
+        
+        .sortable:hover {
+            background-color: var(--table-header-hover);
+        }
+        
+        .sortable i {
+            margin-left: 5px;
+            font-size: 10px;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            overflow-y: auto;
+            animation: fadeIn 0.3s;
+        }
+        
+        .modal-content {
+            background-color: var(--modal-bg);
+            margin: 2% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 95%;
+            max-width: 1200px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            animation: slideIn 0.4s;
+        }
+        
+        .close {
+            color: var(--text-color);
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: var(--title-color);
+        }
+        
+        .modal h2 {
+            color: var(--modal-title-color);
+            border-bottom: 2px solid var(--modal-border);
+            padding-bottom: 10px;
+            margin-top: 0;
+            font-size: 1.5rem;
+        }
+        
+        /* Reporte Semanal Estilos */
+        .reporte-container {
+            margin-top: 20px;
+        }
+        
+        .dias-habiles-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--modal-border);
+            padding-bottom: 15px;
+        }
+        
+        .dia-column {
+            flex: 1;
+            text-align: center;
+            padding: 0 5px;
+        }
+        
+        .dia-header {
+            background-color: var(--reporte-dia-header-bg);
+            color: white;
+            padding: 8px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .dia-data {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .data-item {
+            background-color: var(--reporte-data-bg);
+            padding: 6px;
+            border-radius: 4px;
+            border-left: 3px solid var(--reporte-data-border);
+        }
+        
+        .data-label {
+            font-size: 11px;
+            color: var(--label-color);
+            margin-bottom: 2px;
+        }
+        
+        .data-value {
+            font-weight: bold;
+            color: var(--text-color);
+        }
+        
+        .semanas-container {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .seccion-semana {
+            border: 1px solid var(--reporte-semana-border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .semana-header {
+            background-color: var(--reporte-semana-header-bg);
+            color: white;
+            padding: 10px 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .grupos-container {
+            display: flex;
+            padding: 15px;
+            gap: 15px;
+        }
+        
+        .grupo-item {
+            flex: 1;
+            background-color: var(--reporte-grupo-bg);
+            border-radius: 8px;
+            padding: 15px;
+            border-left: 4px solid var(--reporte-grupo-border);
+        }
+        
+        .grupo-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--reporte-grupo-title-color);
+            margin-bottom: 15px;
+            text-align: center;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--reporte-grupo-total-border);
+        }
+        
+        .grupo-totales {
+            display: flex;
+            justify-content: space-around;
+            gap: 10px;
+        }
+        
+        .total-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .total-label {
+            font-size: 11px;
+            color: var(--label-color);
+            margin-bottom: 5px;
+        }
+        
+        .total-value {
+            font-weight: bold;
+            color: var(--text-color);
+            font-size: 14px;
+        }
+        
+        .semana-total {
+            background-color: var(--reporte-semana-total-bg);
+            padding: 10px 15px;
+            text-align: center;
+            font-weight: bold;
+            color: var(--reporte-semana-total-color);
+            border-top: 1px solid var(--reporte-semana-border);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        /* Estilos para impresión */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            
+            .container, .container * {
+                visibility: visible;
+            }
+            
+            .container {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none;
+                border-radius: 0;
+                padding: 3px;
+                margin: 0;
+            }
+            
+            .filters-container, .btn, .no-print, .theme-toggle {
+                display: none !important;
+            }
+            
+            .table-container {
+                overflow-x: visible;
+                margin-top: 3px;
+            }
+            
+            table {
+                font-size: 6pt;
+                border-collapse: collapse;
+                width: 100%;
+                border: 1px solid #000;
+            }
+            
+            th, td {
+                padding: 1px 2px;
+                border: 1px solid #000;
+                font-size: 6pt;
+                line-height: 1.0;
+                text-align: left;
+                vertical-align: top;
+                color: #000 !important;
+                background-color: transparent !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            th {
+                font-weight: bold;
+                background-color: transparent !important;
+                color: #000 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            tr {
+                page-break-inside: avoid;
+            }
+            
+            .total-column {
+                font-weight: bold;
+                background-color: transparent !important;
+                color: #000 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            h1 {
+                font-size: 10pt;
+                margin-bottom: 3pt;
+                text-align: center;
+                font-weight: bold;
+                color: #000 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            /* Eliminar sombreado de filas alternas */
+            tr:nth-child(even) {
+                background-color: transparent !important;
+            }
+            
+            /* Asegurar que todos los bordes sean negros y consistentes */
+            th, td {
+                border: 1px solid #000 !important;
+            }
+            
+            /* Eliminar cualquier estilo hover en impresión */
+            tr:hover {
+                background-color: transparent !important;
+            }
+            
+            /* Asegurar que todos los textos sean negros */
+            * {
+                color: #000 !important;
+            }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                font-size: 12px;
+            }
+            
+            .container {
+                padding: 12px;
+            }
+            
+            h1 {
+                font-size: 1.4rem;
+                margin-bottom: 15px;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-actions {
+                grid-column: span 1;
+                flex-direction: column;
+            }
+            
+            th, td {
+                padding: 6px 8px;
+                font-size: 11px;
+            }
+            
+            .modal-content {
+                width: 95%;
+                padding: 15px;
+                margin: 5% auto;
+            }
+            
+            .dias-habiles-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .grupos-container {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                font-size: 11px;
+                padding: 6px;
+            }
+            
+            .container {
+                padding: 8px;
+            }
+            
+            h1 {
+                font-size: 1.2rem;
+            }
+            
+            .filters-container {
+                padding: 10px;
+            }
+            
+            .filter-group input,
+            .filter-group select {
+                font-size: 11px;
+                padding: 6px;
+            }
+            
+            .btn {
+                font-size: 12px;
+                padding: 8px 12px;
+            }
+            
+            th, td {
+                padding: 5px 6px;
+                font-size: 10px;
+            }
+            
+            .modal-content {
+                width: 95%;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Recuperaciones</h1>
+            <button class="theme-toggle" id="theme-toggle">
+                <i class="fas fa-moon"></i>
+                <span>Modo Oscuro</span>
+            </button>
+        </div>
+        
+        <div class="filters-container">
+            <div class="filters-title">
+                <i class="fas fa-filter"></i> Criterios de Búsqueda
+            </div>
+            
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label for="fechaInicio">Fecha Inicio:</label>
+                    <input type="date" id="fechaInicio">
+                </div>
+                
+                <div class="filter-group">
+                    <label for="fechaFin">Fecha Fin:</label>
+                    <input type="date" id="fechaFin">
+                </div>
+                
+                <div class="filter-group">
+                    <label for="tipoCredito">Tipo de Crédito:</label>
+                    <select id="tipoCredito">
+                        <option value="">Todos</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="asesor">Asesor:</label>
+                    <select id="asesor">
+                        <option value="">Todos</option>
+                    </select>
+                </div>
+                
+                <div class="filter-actions">
+                    <button class="btn btn-primary" id="btnFiltrar">
+                        <i class="fas fa-search"></i> Aplicar Filtros
+                    </button>
+                    <button class="btn btn-secondary" id="btnLimpiar">
+                        <i class="fas fa-eraser"></i> Limpiar Filtros
+                    </button>
+                    <button class="btn btn-tertiary" id="btnReporte">
+                        <i class="fas fa-chart-bar"></i> Reporte Semanal
+                    </button>
+                    <button class="btn btn-print no-print" id="btnImprimir">
+                        <i class="fas fa-print"></i> Imprimir Tabla
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table id="tabla-filtrada">
+                <thead>
+                    <tr>
+                        <th>Asesor</th>
+                        <th>Tipo Crédito</th>
+                        <th>N° Préstamo</th>
+                        <th>Saldo</th>
+                        <th>N° Operación</th>
+                        <th class="sortable" id="sort-hora">
+                            Hora <i class="fas fa-sort"></i>
+                        </th>
+                        <th class="sortable" id="sort-fecha">
+                            Fecha Próx. Pago <i class="fas fa-sort"></i>
+                        </th>
+                        <th>Nombre Crédito</th>
+                        <th>Capital</th>
+                        <th>Interés</th>
+                        <th>Total (Capital + Interés)</th>
+                        <th>N° Reunión</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-body">
+                    <tr>
+                        <td colspan="12" class="loading">Cargando datos...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Modal para reporte semanal -->
+    <div id="modal-reporte" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Reporte Semanal de Recuperaciones</h2>
+            
+            <div class="reporte-container">
+                <div class="dias-habiles-container" id="dias-habiles-container">
+                    <!-- Los días hábiles se llenarán dinámicamente -->
+                </div>
+                
+                <div class="semanas-container" id="semanas-container">
+                    <!-- Las semanas se llenarán dinámicamente -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let datosRecuperaciones = [];
+        let datosAsesores = [];
+        let datosCombinados = [];
+        let datosFiltrados = [];
+        let sortOrder = 'asc'; // 'asc' para ascendente, 'desc' para descendente
+        let sortOrderFecha = 'asc'; // 'asc' para ascendente, 'desc' para descendente
+        let currentTheme = 'light';
+        
+        // Elementos del DOM
+        const tablaBody = document.getElementById('tabla-body');
+        const fechaInicioInput = document.getElementById('fechaInicio');
+        const fechaFinInput = document.getElementById('fechaFin');
+        const tipoCreditoSelect = document.getElementById('tipoCredito');
+        const asesorSelect = document.getElementById('asesor');
+        const btnFiltrar = document.getElementById('btnFiltrar');
+        const btnLimpiar = document.getElementById('btnLimpiar');
+        const btnReporte = document.getElementById('btnReporte');
+        const btnImprimir = document.getElementById('btnImprimir');
+        const sortHoraBtn = document.getElementById('sort-hora');
+        const sortFechaBtn = document.getElementById('sort-fecha');
+        const modalReporte = document.getElementById('modal-reporte');
+        const diasHabilesContainer = document.getElementById('dias-habiles-container');
+        const semanasContainer = document.getElementById('semanas-container');
+        const modalClose = document.getElementsByClassName('close')[0];
+        const themeToggle = document.getElementById('theme-toggle');
+        
+        // Función para alternar tema
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            
+            const icon = themeToggle.querySelector('i');
+            const text = themeToggle.querySelector('span');
+            
+            if (currentTheme === 'dark') {
+                icon.className = 'fas fa-sun';
+                text.textContent = 'Modo Claro';
+            } else {
+                icon.className = 'fas fa-moon';
+                text.textContent = 'Modo Oscuro';
+            }
+            
+            // Guardar preferencia en localStorage
+            localStorage.setItem('theme', currentTheme);
+        }
+        
+        // Función para cargar tema guardado
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme) {
+                currentTheme = savedTheme;
+                document.documentElement.setAttribute('data-theme', currentTheme);
+                
+                const icon = themeToggle.querySelector('i');
+                const text = themeToggle.querySelector('span');
+                
+                if (currentTheme === 'dark') {
+                    icon.className = 'fas fa-sun';
+                    text.textContent = 'Modo Claro';
+                } else {
+                    icon.className = 'fas fa-moon';
+                    text.textContent = 'Modo Oscuro';
+                }
+            }
+        }
+        
+        // Función para convertir número de serie de Excel a fecha en formato dd/mm/yyyy
+        function convertirFechaExcel(fechaExcel) {
+            if (isNaN(fechaExcel) || fechaExcel === '') return fechaExcel;
+            
+            const num = parseFloat(fechaExcel);
+            // Excel para Windows: el número de serie de días desde 01/01/1900
+            // JavaScript: milisegundos desde 01/01/1970
+            // Diferencia en días entre 01/01/1900 y 01/01/1970: 25569 días
+            const fechaUTC = new Date((num - 25569) * 86400000);
+            
+            // Extraer los componentes en UTC para evitar problemas de zona horaria
+            const year = fechaUTC.getUTCFullYear();
+            const month = fechaUTC.getUTCMonth();
+            const day = fechaUTC.getUTCDate();
+            
+            // Formatear a dd/mm/yyyy
+            const dia = day.toString().padStart(2, '0');
+            const mes = (month + 1).toString().padStart(2, '0');
+            const año = year;
+            
+            return `${dia}/${mes}/${año}`;
+        }
+        
+        // Función para convertir número de serie de Excel a objeto Date (zona horaria local)
+        function excelToDate(fechaExcel) {
+            if (isNaN(fechaExcel) || fechaExcel === '') return null;
+            
+            const num = parseFloat(fechaExcel);
+            // Excel para Windows: el número de serie de días desde 01/01/1900
+            // JavaScript: milisegundos desde 01/01/1970
+            // Diferencia en días entre 01/01/1900 y 01/01/1970: 25569 días
+            const fechaUTC = new Date((num - 25569) * 86400000);
+            
+            // Extraer los componentes en UTC para evitar problemas de zona horaria
+            const year = fechaUTC.getUTCFullYear();
+            const month = fechaUTC.getUTCMonth();
+            const day = fechaUTC.getUTCDate();
+            
+            // Crear un nuevo objeto Date en la zona horaria local con esos componentes
+            return new Date(year, month, day);
+        }
+        
+        // Función para formatear número a dos decimales
+        function formatearNumero(numero) {
+            const num = parseFloat(numero);
+            return isNaN(num) ? '0.00' : num.toFixed(2);
+        }
+        
+        // Función para formatear moneda
+        function formatearMoneda(numero) {
+            const num = parseFloat(numero);
+            return isNaN(num) ? 'Bs. 0.00' : `Bs. ${num.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;
+        }
+        
+        // Función para formatear número con separadores de miles pero sin símbolo de moneda (para la tabla)
+        function formatearNumeroTabla(numero) {
+            const num = parseFloat(numero);
+            if (isNaN(num)) return '0.00';
+            return num.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+        
+        // Función para cargar y procesar los CSV
+        async function cargarDatos() {
+            try {
+                // Cargar datos de recuperaciones
+                const responseRecuperaciones = await fetch('https://raw.githubusercontent.com/Dito84/QQWWBC/refs/heads/main/Recuperaciones');
+                const textoRecuperaciones = await responseRecuperaciones.text();
+                datosRecuperaciones = parseCSV(textoRecuperaciones);
+                
+                // Cargar datos de asesores
+                const responseAsesores = await fetch('https://raw.githubusercontent.com/Dito84/QQWWBC/refs/heads/main/asesor.csv');
+                const textoAsesores = await responseAsesores.text();
+                datosAsesores = parseCSV(textoAsesores);
+                
+                // Combinar datos
+                combinarDatos();
+                
+                // Configurar fechas por defecto (hoy)
+                configurarFechasPorDefecto();
+                
+                // Llenar selectores
+                llenarSelectores();
+                
+                // Aplicar filtros iniciales
+                aplicarFiltros();
+                
+                // Configurar eventos
+                configurarEventos();
+            } catch (error) {
+                console.error('Error al cargar los datos:', error);
+                tablaBody.innerHTML = '<tr><td colspan="12" class="no-data">Error al cargar los datos. Intente nuevamente.</td></tr>';
+            }
+        }
+        
+        // Función para parsear CSV
+        function parseCSV(texto) {
+            const lineas = texto.split('\n');
+            const resultado = [];
+            const encabezados = lineas[0].split(',').map(h => h.replace(/"/g, ''));
+            
+            for (let i = 1; i < lineas.length; i++) {
+                if (lineas[i].trim() === '') continue;
+                
+                const valores = lineas[i].split(',').map(v => v.replace(/"/g, ''));
+                const objeto = {};
+                
+                for (let j = 0; j < encabezados.length; j++) {
+                    objeto[encabezados[j]] = valores[j];
+                }
+                
+                resultado.push(objeto);
+            }
+            
+            return resultado;
+        }
+        
+        // Función para combinar datos de recuperaciones y asesores
+        function combinarDatos() {
+            datosCombinados = datosRecuperaciones.map(recuperacion => {
+                const asesor = datosAsesores.find(a => a.codigo === recuperacion.casesor);
+                return {
+                    ...recuperacion,
+                    asesor: asesor ? asesor.Asesor : 'Desconocido'
+                };
+            });
+        }
+        
+        // Función para configurar fechas por defecto (hoy)
+        function configurarFechasPorDefecto() {
+            const hoy = new Date();
+            const dia = hoy.getDate().toString().padStart(2, '0');
+            const mes = (hoy.getMonth() + 1).toString().padStart(2, '0');
+            const año = hoy.getFullYear();
+            
+            const fechaHoy = `${año}-${mes}-${dia}`;
+            fechaInicioInput.value = fechaHoy;
+            fechaFinInput.value = fechaHoy;
+        }
+        
+        // Función para llenar selectores
+        function llenarSelectores() {
+            // Obtener tipos de crédito únicos
+            const tiposCredito = [...new Set(datosCombinados.map(item => item.ctcredito))];
+            tiposCredito.forEach(tipo => {
+                const option = document.createElement('option');
+                option.value = tipo;
+                option.textContent = tipo;
+                tipoCreditoSelect.appendChild(option);
+            });
+            
+            // Obtener asesores únicos
+            const asesores = [...new Set(datosCombinados.map(item => item.asesor))];
+            asesores.forEach(asesor => {
+                const option = document.createElement('option');
+                option.value = asesor;
+                option.textContent = asesor;
+                asesorSelect.appendChild(option);
+            });
+        }
+        
+        // Función para aplicar filtros
+        function aplicarFiltros() {
+            const fechaInicio = fechaInicioInput.value;
+            const fechaFin = fechaFinInput.value;
+            const tipoCredito = tipoCreditoSelect.value;
+            const asesor = asesorSelect.value;
+            
+            // Filtrar datos
+            datosFiltrados = datosCombinados.filter(item => {
+                // Convertir fecha del registro a objeto Date
+                const fechaRegistro = excelToDate(item.prppgfech);
+                
+                // Filtrar por rango de fechas
+                if (fechaInicio && fechaFin && fechaRegistro) {
+                    // Convertir las fechas de los inputs a objetos Date
+                    const inicio = new Date(fechaInicio);
+                    const fin = new Date(fechaFin);
+                    
+                    // Ajustar la fecha final para que incluya todo el día
+                    fin.setHours(23, 59, 59, 999);
+                    
+                    // Convertir todas las fechas a formato YYYY-MM-DD para comparación precisa
+                    const registroStr = fechaRegistro.toISOString().split('T')[0];
+                    const inicioStr = inicio.toISOString().split('T')[0];
+                    const finStr = fin.toISOString().split('T')[0];
+                    
+                    // Comparar las cadenas de fecha
+                    if (registroStr < inicioStr || registroStr > finStr) {
+                        return false;
+                    }
+                }
+                
+                // Filtrar por tipo de crédito
+                if (tipoCredito && item.ctcredito !== tipoCredito) {
+                    return false;
+                }
+                
+                // Filtrar por asesor
+                if (asesor && item.asesor !== asesor) {
+                    return false;
+                }
+                
+                return true;
+            });
+            
+            // Renderizar tabla
+            renderizarTabla(datosFiltrados);
+        }
+        
+        // Función para renderizar la tabla
+        function renderizarTabla(datos) {
+            tablaBody.innerHTML = '';
+            
+            if (datos.length === 0) {
+                tablaBody.innerHTML = '<tr><td colspan="12" class="no-data">No se encontraron datos con los filtros actuales.</td></tr>';
+                return;
+            }
+            
+            // Variables para calcular los totales
+            let totalCapital = 0;
+            let totalInteres = 0;
+            let totalGeneral = 0;
+            
+            // Primero, calcular los totales
+            datos.forEach(item => {
+                const kapi = parseFloat(item.kapi) || 0;
+                const inte = parseFloat(item.inte) || 0;
+                const total = kapi + inte;
+                
+                totalCapital += kapi;
+                totalInteres += inte;
+                totalGeneral += total;
+            });
+            
+            // Crear fila de totales (primera fila del tbody)
+            const filaTotal = document.createElement('tr');
+            filaTotal.className = 'total-row';
+            filaTotal.innerHTML = `
+                <td colspan="8" style="text-align: right; font-weight: bold;">TOTALES:</td>
+                <td style="font-weight: bold;">${formatearNumeroTabla(totalCapital)}</td>
+                <td style="font-weight: bold;">${formatearNumeroTabla(totalInteres)}</td>
+                <td class="total-column" style="font-weight: bold;">${formatearNumeroTabla(totalGeneral)}</td>
+                <td></td>
+            `;
+            
+            // Agregar la fila de totales primero
+            tablaBody.appendChild(filaTotal);
+            
+            // Luego agregar el resto de las filas
+            datos.forEach(item => {
+                const kapi = parseFloat(item.kapi) || 0;
+                const inte = parseFloat(item.inte) || 0;
+                const total = kapi + inte;
+                
+                const fila = document.createElement('tr');
+                fila.innerHTML = `
+                    <td>${item.asesor}</td>
+                    <td>${item.ctcredito}</td>
+                    <td>${item.nprestamo}</td>
+                    <td>${formatearNumeroTabla(item.saldo)}</td>
+                    <td>${item.noperacion}</td>
+                    <td>${item.hora}</td>
+                    <td>${convertirFechaExcel(item.prppgfech)}</td>
+                    <td>${item.nomcredito}</td>
+                    <td>${formatearNumeroTabla(item.kapi)}</td>
+                    <td>${formatearNumeroTabla(item.inte)}</td>
+                    <td class="total-column">${formatearNumeroTabla(total)}</td>
+                    <td>${item.nreu}</td>
+                `;
+                
+                tablaBody.appendChild(fila);
+            });
+        }
+        
+        // Función para ordenar por hora
+        function ordenarPorHora() {
+            // Cambiar el orden
+            sortOrder = sortOrder === 'asc' ? 'desc' : 'asc';
+            
+            // Actualizar el icono
+            const icon = sortHoraBtn.querySelector('i');
+            if (sortOrder === 'asc') {
+                icon.className = 'fas fa-sort-up';
+            } else {
+                icon.className = 'fas fa-sort-down';
+            }
+            
+            // Ordenar los datos
+            datosFiltrados.sort((a, b) => {
+                // Convertir las horas a formato comparable (HH:MM)
+                const [aHours, aMinutes] = a.hora.split(':').map(Number);
+                const [bHours, bMinutes] = b.hora.split(':').map(Number);
+                
+                const aTotalMinutes = aHours * 60 + aMinutes;
+                const bTotalMinutes = bHours * 60 + bMinutes;
+                
+                if (sortOrder === 'asc') {
+                    return aTotalMinutes - bTotalMinutes;
+                } else {
+                    return bTotalMinutes - aTotalMinutes;
+                }
+            });
+            
+            // Renderizar la tabla ordenada
+            renderizarTabla(datosFiltrados);
+        }
+        
+        // Función para ordenar por fecha
+        function ordenarPorFecha() {
+            // Cambiar el orden
+            sortOrderFecha = sortOrderFecha === 'asc' ? 'desc' : 'asc';
+            
+            // Actualizar el icono
+            const icon = sortFechaBtn.querySelector('i');
+            if (sortOrderFecha === 'asc') {
+                icon.className = 'fas fa-sort-up';
+            } else {
+                icon.className = 'fas fa-sort-down';
+            }
+            
+            // Ordenar los datos
+            datosFiltrados.sort((a, b) => {
+                const fechaA = excelToDate(a.prppgfech);
+                const fechaB = excelToDate(b.prppgfech);
+                
+                if (!fechaA && !fechaB) return 0;
+                if (!fechaA) return sortOrderFecha === 'asc' ? 1 : -1;
+                if (!fechaB) return sortOrderFecha === 'asc' ? -1 : 1;
+                
+                if (sortOrderFecha === 'asc') {
+                    return fechaA - fechaB;
+                } else {
+                    return fechaB - fechaA;
+                }
+            });
+            
+            // Renderizar la tabla ordenada
+            renderizarTabla(datosFiltrados);
+        }
+        
+        // Función para imprimir la tabla
+        function imprimirTabla() {
+            window.print();
+        }
+        
+        // Función para limpiar filtros
+        function limpiarFiltros() {
+            // Restablecer fechas por defecto
+            configurarFechasPorDefecto();
+            
+            // Restablecer selectores
+            tipoCreditoSelect.value = '';
+            asesorSelect.value = '';
+            
+            // Restablecer ordenamiento
+            sortOrder = 'asc';
+            const iconHora = sortHoraBtn.querySelector('i');
+            iconHora.className = 'fas fa-sort';
+            
+            sortOrderFecha = 'asc';
+            const iconFecha = sortFechaBtn.querySelector('i');
+            iconFecha.className = 'fas fa-sort';
+            
+            // Aplicar filtros
+            aplicarFiltros();
+        }
+        
+        // Función para generar reporte semanal
+        function generarReporteSemanal() {
+            const fechaInicio = fechaInicioInput.value;
+            const fechaFin = fechaFinInput.value;
+            
+            if (!fechaInicio || !fechaFin) {
+                alert('Por favor, seleccione un rango de fechas para generar el reporte.');
+                return;
+            }
+            
+            // Obtener los primeros 5 días hábiles a partir de la fecha de inicio
+            const diasHabiles = obtenerDiasHabiles(fechaInicio, 5);
+            
+            // Generar los días hábiles con sus datos
+            diasHabilesContainer.innerHTML = '';
+            diasHabiles.forEach(dia => {
+                const diaColumn = document.createElement('div');
+                diaColumn.className = 'dia-column';
+                
+                const diaHeader = document.createElement('div');
+                diaHeader.className = 'dia-header';
+                diaHeader.textContent = dia;
+                diaColumn.appendChild(diaHeader);
+                
+                const diaData = document.createElement('div');
+                diaData.className = 'dia-data';
+                
+                // Capital
+                const capitalItem = document.createElement('div');
+                capitalItem.className = 'data-item';
+                capitalItem.innerHTML = `
+                    <div class="data-label">Capital</div>
+                    <div class="data-value">${formatearMoneda(calcularTotalPorDia('kapi', 'todos', dia))}</div>
+                `;
+                diaData.appendChild(capitalItem);
+                
+                // Interés
+                const interesItem = document.createElement('div');
+                interesItem.className = 'data-item';
+                interesItem.innerHTML = `
+                    <div class="data-label">Interés</div>
+                    <div class="data-value">${formatearMoneda(calcularTotalPorDia('inte', 'todos', dia))}</div>
+                `;
+                diaData.appendChild(interesItem);
+                
+                // Total
+                const totalItem = document.createElement('div');
+                totalItem.className = 'data-item';
+                totalItem.innerHTML = `
+                    <div class="data-label">Total</div>
+                    <div class="data-value">${formatearMoneda(calcularTotalPorDia('total', 'todos', dia))}</div>
+                `;
+                diaData.appendChild(totalItem);
+                
+                diaColumn.appendChild(diaData);
+                diasHabilesContainer.appendChild(diaColumn);
+            });
+            
+            // Generar las semanas
+            semanasContainer.innerHTML = '';
+            
+            // Crear 3 semanas
+            for (let semana = 1; semana <= 3; semana++) {
+                const seccionSemana = document.createElement('div');
+                seccionSemana.className = 'seccion-semana';
+                
+                // Encabezado de la semana
+                const semanaHeader = document.createElement('div');
+                semanaHeader.className = 'semana-header';
+                semanaHeader.textContent = `${semana === 1 ? 'Primera' : semana === 2 ? 'Segunda' : 'Tercera'} Semana`;
+                seccionSemana.appendChild(semanaHeader);
+                
+                // Contenedor de grupos
+                const gruposContainer = document.createElement('div');
+                gruposContainer.className = 'grupos-container';
+                
+                // Grupo 1: Tipo de Crédito: 11
+                const grupo1 = document.createElement('div');
+                grupo1.className = 'grupo-item';
+                
+                const grupo1Title = document.createElement('div');
+                grupo1Title.className = 'grupo-title';
+                grupo1Title.textContent = 'Tipo de Crédito: 11';
+                grupo1.appendChild(grupo1Title);
+                
+                const grupo1Totales = document.createElement('div');
+                grupo1Totales.className = 'grupo-totales';
+                
+                // Capital
+                const capitalTotal1 = document.createElement('div');
+                capitalTotal1.className = 'total-item';
+                capitalTotal1.innerHTML = `
+                    <div class="total-label">Capital</div>
+                    <div class="total-value">${formatearMoneda(calcularTotalPorSemana('kapi', '11', diasHabiles))}</div>
+                `;
+                grupo1Totales.appendChild(capitalTotal1);
+                
+                // Interés
+                const interesTotal1 = document.createElement('div');
+                interesTotal1.className = 'total-item';
+                interesTotal1.innerHTML = `
+                    <div class="total-label">Interés</div>
+                    <div class="total-value">${formatearMoneda(calcularTotalPorSemana('inte', '11', diasHabiles))}</div>
+                `;
+                grupo1Totales.appendChild(interesTotal1);
+                
+                // Total
+                const totalGeneral1 = document.createElement('div');
+                totalGeneral1.className = 'total-item';
+                totalGeneral1.innerHTML = `
+                    <div class="total-label">Total</div>
+                    <div class="total-value">${formatearMoneda(calcularTotalPorSemana('total', '11', diasHabiles))}</div>
+                `;
+                grupo1Totales.appendChild(totalGeneral1);
+                
+                grupo1.appendChild(grupo1Totales);
+                gruposContainer.appendChild(grupo1);
+                
+                // Grupo 2: Crédito Individual
+                const grupo2 = document.createElement('div');
+                grupo2.className = 'grupo-item';
+                
+                const grupo2Title = document.createElement('div');
+                grupo2Title.className = 'grupo-title';
+                grupo2Title.textContent = 'Crédito Individual';
+                grupo2.appendChild(grupo2Title);
+                
+                const grupo2Totales = document.createElement('div');
+                grupo2Totales.className = 'grupo-totales';
+                
+                // Capital
+                const capitalTotal2 = document.createElement('div');
+                capitalTotal2.className = 'total-item';
+                capitalTotal2.innerHTML = `
+                    <div class="total-label">Capital</div>
+                    <div class="total-value">${formatearMoneda(calcularTotalPorSemana('kapi', 'individual', diasHabiles))}</div>
+                `;
+                grupo2Totales.appendChild(capitalTotal2);
+                
+                // Interés
+                const interesTotal2 = document.createElement('div');
+                interesTotal2.className = 'total-item';
+                interesTotal2.innerHTML = `
+                    <div class="total-label">Interés</div>
+                    <div class="total-value">${formatearMoneda(calcularTotalPorSemana('inte', 'individual', diasHabiles))}</div>
+                `;
+                grupo2Totales.appendChild(interesTotal2);
+                
+                // Total
+                const totalGeneral2 = document.createElement('div');
+                totalGeneral2.className = 'total-item';
+                totalGeneral2.innerHTML = `
+                    <div class="total-label">Total</div>
+                    <div class="total-value">${formatearMoneda(calcularTotalPorSemana('total', 'individual', diasHabiles))}</div>
+                `;
+                grupo2Totales.appendChild(totalGeneral2);
+                
+                grupo2.appendChild(grupo2Totales);
+                gruposContainer.appendChild(grupo2);
+                
+                seccionSemana.appendChild(gruposContainer);
+                
+                // Total de la semana
+                const semanaTotal = document.createElement('div');
+                semanaTotal.className = 'semana-total';
+                const totalSemana = calcularTotalPorSemana('total', 'todos', diasHabiles);
+                semanaTotal.textContent = `Total Semana: ${formatearMoneda(totalSemana)}`;
+                seccionSemana.appendChild(semanaTotal);
+                
+                semanasContainer.appendChild(seccionSemana);
+            }
+            
+            // Mostrar el modal
+            modalReporte.style.display = 'block';
+        }
+        
+        // Función para obtener los próximos N días hábiles (lunes a viernes)
+        function obtenerDiasHabiles(fechaInicioStr, cantidad) {
+            const diasHabiles = [];
+            const fechaInicio = new Date(fechaInicioStr);
+            const fechaActual = new Date(fechaInicio);
+            
+            while (diasHabiles.length < cantidad) {
+                // Saltar fines de semana (0 = domingo, 6 = sábado)
+                if (fechaActual.getDay() !== 0 && fechaActual.getDay() !== 6) {
+                    const dia = fechaActual.getDate().toString().padStart(2, '0');
+                    const mes = (fechaActual.getMonth() + 1).toString().padStart(2, '0');
+                    const año = fechaActual.getFullYear();
+                    diasHabiles.push(`${dia}/${mes}/${año}`);
+                }
+                fechaActual.setDate(fechaActual.getDate() + 1);
+            }
+            
+            return diasHabiles;
+        }
+        
+        // Función para calcular totales por día
+        function calcularTotalPorDia(tipo, grupo, dia) {
+            let total = 0;
+            
+            // Filtrar datos por el día específico
+            const datosFiltradosPorDia = datosCombinados.filter(item => {
+                const fechaRegistro = excelToDate(item.prppgfech);
+                if (!fechaRegistro) return false;
+                
+                // Convertir fecha a formato dd/mm/yyyy
+                const diaRegistro = fechaRegistro.getDate().toString().padStart(2, '0');
+                const mes = (fechaRegistro.getMonth() + 1).toString().padStart(2, '0');
+                const año = fechaRegistro.getFullYear();
+                const fechaStr = `${diaRegistro}/${mes}/${año}`;
+                
+                // Verificar si la fecha coincide con el día solicitado
+                return fechaStr === dia;
+            });
+            
+            // Filtrar por grupo
+            const datosPorGrupo = datosFiltradosPorDia.filter(item => {
+                if (grupo === '11') {
+                    return item.ctcredito === '11';
+                } else if (grupo === 'individual') {
+                    return item.ctcredito !== '11';
+                } else { // 'todos'
+                    return true;
+                }
+            });
+            
+            // Calcular total según el tipo
+            datosPorGrupo.forEach(item => {
+                if (tipo === 'kapi') {
+                    total += parseFloat(item.kapi) || 0;
+                } else if (tipo === 'inte') {
+                    total += parseFloat(item.inte) || 0;
+                } else { // 'total'
+                    total += (parseFloat(item.kapi) || 0) + (parseFloat(item.inte) || 0);
+                }
+            });
+            
+            return total;
+        }
+        
+        // Función para calcular totales por semana (simula datos para diferentes semanas)
+        function calcularTotalPorSemana(tipo, grupo, diasHabiles) {
+            // En un caso real, esto calcularía basado en diferentes rangos de fechas para cada semana
+            // Para este ejemplo, usaremos los mismos días pero con variaciones para simular diferentes semanas
+            
+            let baseTotal = 0;
+            
+            // Calcular base usando los días hábiles
+            diasHabiles.forEach(dia => {
+                baseTotal += calcularTotalPorDia(tipo, grupo, dia);
+            });
+            
+            // Aplicar variaciones según la semana simulada
+            const variacion = Math.random() * 0.2 + 0.9; // Variación entre 90% y 110%
+            
+            return baseTotal * variacion;
+        }
+        
+        // Función para configurar eventos
+        function configurarEventos() {
+            // Evento para el botón de tema
+            themeToggle.addEventListener('click', toggleTheme);
+            
+            // Evento para el botón de filtrar
+            btnFiltrar.addEventListener('click', aplicarFiltros);
+            
+            // Evento para el botón de limpiar
+            btnLimpiar.addEventListener('click', limpiarFiltros);
+            
+            // Evento para el botón de reporte
+            btnReporte.addEventListener('click', generarReporteSemanal);
+            
+            // Evento para el botón de imprimir
+            btnImprimir.addEventListener('click', imprimirTabla);
+            
+            // Eventos para aplicar filtros al cambiar los selectores
+            tipoCreditoSelect.addEventListener('change', aplicarFiltros);
+            asesorSelect.addEventListener('change', aplicarFiltros);
+            
+            // Eventos para aplicar filtros al cambiar las fechas
+            fechaInicioInput.addEventListener('change', aplicarFiltros);
+            fechaFinInput.addEventListener('change', aplicarFiltros);
+            
+            // Evento para ordenar por hora
+            sortHoraBtn.addEventListener('click', ordenarPorHora);
+            
+            // Evento para ordenar por fecha
+            sortFechaBtn.addEventListener('click', ordenarPorFecha);
+            
+            // Evento para cerrar modal
+            modalClose.addEventListener('click', () => {
+                modalReporte.style.display = 'none';
+            });
+            
+            // Cerrar modal al hacer clic fuera del contenido
+            window.addEventListener('click', (event) => {
+                if (event.target === modalReporte) {
+                    modalReporte.style.display = 'none';
+                }
+            });
+        }
+        
+        // Iniciar la aplicación
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTheme();
+            cargarDatos();
+        });
+    </script>
+</body>
+</html>

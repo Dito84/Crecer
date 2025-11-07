@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Cartera</title>
+    <!-- Agregamos Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Variables CSS para modo claro y oscuro */
+        :root {
+            --bg-color: #f5f7fa;
+            --container-bg: white;
+            --header-bg: linear-gradient(90deg, #4a6fa5 0%, #2c4c7c 100%);
+            --controls-bg: #f8f9fa;
+            --text-color: #333;
+            --header-text: white;
+            --card-bg: #f8f9fa;
+            --card-text: #495057;
+            --card-value: #2c4c7c;
+            --table-header-bg: linear-gradient(90deg, #4a6fa5 0%, #2c4c7c 100%);
+            --table-header-text: white;
+            --table-row-even: #f8f9fa;
+            --table-row-hover: #e9f0f8;
+            --table-border: #e9ecef;
+            --input-bg: white;
+            --input-border: #dee2e6;
+            --input-focus: rgba(74, 111, 165, 0.2);
+            --positive-color: #28a745;
+            --negative-color: #dc3545;
+            --neutral-color: #6c757d;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --scrollbar-bg: #f1f1f1;
+            --scrollbar-thumb: #888;
+            --scrollbar-thumb-hover: #555;
+            --modal-bg: rgba(0, 0, 0, 0.5);
+            --modal-content-bg: white;
+            --modal-header-bg: #4a6fa5;
+            --modal-header-text: white;
+            --modal-close-color: white;
+            --chart-container-bg: #f8f9fa;
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --card-hover-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            --card-transform: translateY(0);
+            --card-hover-transform: translateY(-5px);
+            --card-transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --button-bg: rgba(255, 255, 255, 0.2);
+            --button-hover-bg: rgba(255, 255, 255, 0.3);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a1a1a;
+            --container-bg: #2d2d2d;
+            --header-bg: linear-gradient(90deg, #2c4c7c 0%, #1a2b4a 100%);
+            --controls-bg: #252525;
+            --text-color: #e0e0e0;
+            --header-text: #e0e0e0;
+            --card-bg: #333333;
+            --card-text: #b0b0b0;
+            --card-value: #a0c0e0;
+            --table-header-bg: linear-gradient(90deg, #2c4c7c 0%, #1a2b4a 100%);
+            --table-header-text: #e0e0e0;
+            --table-row-even: #2a2a2a;
+            --table-row-hover: #333333;
+            --table-border: #444444;
+            --input-bg: #333333;
+            --input-border: #555555;
+            --input-focus: rgba(74, 111, 165, 0.3);
+            --positive-color: #4caf50;
+            --negative-color: #f44336;
+            --neutral-color: #9e9e9e;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --scrollbar-bg: #333333;
+            --scrollbar-thumb: #555555;
+            --scrollbar-thumb-hover: #777777;
+            --modal-bg: rgba(0, 0, 0, 0.7);
+            --modal-content-bg: #2d2d2d;
+            --modal-header-bg: #1a2b4a;
+            --modal-header-text: #e0e0e0;
+            --modal-close-color: #e0e0e0;
+            --chart-container-bg: #333333;
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            --card-hover-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            --button-bg: rgba(255, 255, 255, 0.1);
+            --button-hover-bg: rgba(255, 255, 255, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: var(--bg-color);
+            min-height: 100vh;
+            padding: 10px;
+            width: 100vw;
+            overflow-x: hidden;
+            color: var(--text-color);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            background: var(--container-bg);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px var(--shadow-color);
+            overflow: hidden;
+            transition: background-color 0.3s ease;
+        }
+        
+        .header {
+            background: var(--header-bg);
+            color: var(--header-text);
+            padding: 20px 20px;
+            text-align: center;
+            position: relative;
+            transition: background 0.3s ease;
+        }
+        
+        .back-button {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--button-bg);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--header-text);
+            transition: all 0.3s ease;
+        }
+        
+        .back-button:hover {
+            background: var(--button-hover-bg);
+            transform: translateY(-50%) rotate(360deg);
+        }
+        
+        .theme-toggle {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--button-bg);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--header-text);
+            transition: all 0.3s ease;
+        }
+        
+        .theme-toggle:hover {
+            background: var(--button-hover-bg);
+        }
+        
+        .header h1 {
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            opacity: 0.9;
+        }
+        
+        .controls {
+            padding: 20px 20px;
+            background: var(--controls-bg);
+            border-bottom: 1px solid var(--table-border);
+            transition: background-color 0.3s ease;
+        }
+        
+        .advisor-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+        
+        .advisor-selector {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            flex: 1;
+        }
+        
+        .advisor-selector label {
+            font-weight: 600;
+            color: var(--card-text);
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            min-width: 120px;
+        }
+        
+        .advisor-selector select {
+            padding: 10px 15px;
+            border: 2px solid var(--input-border);
+            border-radius: 8px;
+            background: var(--input-bg);
+            font-size: clamp(0.8rem, 1.8vw, 1rem);
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 300px;
+        }
+        
+        .advisor-selector select:hover {
+            border-color: #4a6fa5;
+        }
+        
+        .advisor-selector select:focus {
+            outline: none;
+            border-color: #4a6fa5;
+            box-shadow: 0 0 0 3px var(--input-focus);
+        }
+        
+        .dashboard {
+            padding: 20px;
+            width: 100%;
+        }
+        
+        .summary-cards {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .summary-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: var(--card-shadow);
+            flex: 1;
+            min-width: 200px;
+            transition: var(--card-transition);
+            transform: var(--card-transform);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #4a6fa5, #667eea);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+        
+        .summary-card:hover {
+            transform: var(--card-hover-transform);
+            box-shadow: var(--card-hover-shadow);
+            z-index: 5;
+        }
+        
+        .summary-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .summary-card h3 {
+            font-size: clamp(0.8rem, 1.5vw, 0.9rem);
+            color: var(--card-text);
+            margin-bottom: 8px;
+            transition: color 0.3s ease;
+        }
+        
+        .summary-card:hover h3 {
+            color: var(--card-value);
+        }
+        
+        .summary-card .value {
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            font-weight: 700;
+            color: var(--card-value);
+            transition: transform 0.3s ease;
+        }
+        
+        .summary-card:hover .value {
+            transform: scale(1.05);
+        }
+        
+        .summary-card .diff {
+            font-size: clamp(0.75rem, 1.3vw, 0.85rem);
+            margin-top: 5px;
+            font-weight: 600;
+            transition: transform 0.3s ease;
+        }
+        
+        .summary-card:hover .diff {
+            transform: translateX(3px);
+        }
+        
+        .summary-card .diff.positive {
+            color: var(--positive-color);
+        }
+        
+        .summary-card .diff.negative {
+            color: var(--negative-color);
+        }
+        
+        .summary-card.total-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .summary-card.total-card h3 {
+            color: white;
+        }
+        
+        .summary-card.total-card .value {
+            color: white;
+        }
+        
+        .summary-card.total-card::before {
+            background: linear-gradient(90deg, #ffffff, rgba(255, 255, 255, 0.7));
+        }
+        
+        /* Estilos para la tarjeta Diferencia a Diciembre - Ahora con el mismo estilo que las otras tarjetas */
+        .summary-card.diferencia-diciembre {
+            background: var(--card-bg);
+            border: 2px solid var(--input-border);
+            box-shadow: var(--card-shadow);
+        }
+        
+        .summary-card.diferencia-diciembre h3 {
+            color: var(--card-text);
+            font-weight: 600;
+            font-size: clamp(0.8rem, 1.5vw, 0.9rem);
+            margin-bottom: 8px;
+        }
+        
+        .summary-card.diferencia-diciembre .diff {
+            color: var(--card-text);
+            font-weight: 600;
+            font-size: clamp(0.75rem, 1.3vw, 0.85rem);
+            margin-top: 5px;
+        }
+        
+        .summary-card.diferencia-diciembre .diff.positive {
+            color: var(--positive-color);
+            background-color: rgba(40, 167, 69, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        
+        .summary-card.diferencia-diciembre .diff.negative {
+            color: var(--negative-color);
+            background-color: rgba(220, 53, 69, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        
+        /* Estilos para las tarjetas de tecnología y variación */
+        .summary-card.tecnologia-card {
+            background: var(--card-bg);
+            border: 2px solid var(--input-border);
+            box-shadow: var(--card-shadow);
+        }
+        
+        .summary-card.variacion-card {
+            background: var(--card-bg);
+            border: 2px solid var(--input-border);
+            box-shadow: var(--card-shadow);
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            box-shadow: 0 5px 15px var(--shadow-color);
+            border-radius: 10px;
+            overflow: hidden;
+            font-size: clamp(0.7rem, 1.5vw, 0.8rem);
+        }
+        
+        .data-table th {
+            background: var(--table-header-bg);
+            color: var(--table-header-text);
+            padding: clamp(4px, 1vw, 6px) clamp(6px, 1.5vw, 10px);
+            text-align: left;
+            font-weight: 600;
+            font-size: clamp(0.75rem, 1.8vw, 0.9rem);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            white-space: nowrap;
+        }
+        
+        .data-table td {
+            padding: clamp(3px, 0.8vw, 5px) clamp(6px, 1.5vw, 10px);
+            border-bottom: 1px solid var(--table-border);
+            font-size: inherit;
+            line-height: 1.1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 150px;
+        }
+        
+        .data-table tr:nth-child(even) {
+            background-color: var(--table-row-even);
+        }
+        
+        .data-table tr:hover {
+            background-color: var(--table-row-hover);
+        }
+        
+        .variable-name {
+            font-weight: 600;
+            color: var(--card-value);
+            background: var(--card-bg);
+            border-right: 2px solid var(--table-border) !important;
+            min-width: 120px;
+            max-width: 180px;
+        }
+        
+        .date-header {
+            text-align: center !important;
+            background: var(--card-bg) !important;
+            color: var(--card-value) !important;
+            font-weight: 700 !important;
+        }
+        
+        .empty-cell {
+            color: var(--neutral-color);
+            font-style: italic;
+            opacity: 0.7;
+        }
+        
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 150px;
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            color: var(--card-text);
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid #4a6fa5;
+            width: 25px;
+            height: 25px;
+            animation: spin 1s linear infinite;
+            margin-right: 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error {
+            color: var(--negative-color);
+            background: rgba(220, 53, 69, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            font-size: clamp(0.9rem, 1.8vw, 1rem);
+        }
+        
+        .info {
+            color: var(--card-text);
+            background: var(--card-bg);
+            padding: 12px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            font-size: clamp(0.9rem, 1.8vw, 1rem);
+            border: 1px solid var(--table-border);
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid var(--table-border);
+            max-width: 100%;
+            width: 100%;
+        }
+        
+        .table-container::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        
+        .table-container::-webkit-scrollbar-track {
+            background: var(--scrollbar-bg);
+            border-radius: 4px;
+        }
+        
+        .table-container::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 4px;
+        }
+        
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: var(--scrollbar-thumb-hover);
+        }
+        
+        .total-indicator {
+            background: linear-gradient(90deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: clamp(0.75rem, 1.5vw, 0.85rem);
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+        
+        .diff-positive {
+            color: var(--positive-color) !important;
+            font-weight: 700 !important;
+            background-color: rgba(40, 167, 69, 0.1) !important;
+        }
+        
+        .diff-negative {
+            color: var(--negative-color) !important;
+            font-weight: 700 !important;
+            background-color: rgba(220, 53, 69, 0.1) !important;
+        }
+        
+        .diff-neutral {
+            color: var(--neutral-color) !important;
+            font-weight: 600 !important;
+            background-color: rgba(108, 117, 125, 0.1) !important;
+        }
+        
+        .mora-positive {
+            color: var(--negative-color) !important;
+            font-weight: 700 !important;
+            background-color: rgba(220, 53, 69, 0.1) !important;
+        }
+        
+        .mora-negative {
+            color: var(--positive-color) !important;
+            font-weight: 700 !important;
+            background-color: rgba(40, 167, 69, 0.1) !important;
+        }
+        
+        .meta-positive {
+            color: var(--positive-color) !important;
+            font-weight: 700 !important;
+            background-color: rgba(40, 167, 69, 0.1) !important;
+        }
+        
+        .meta-negative {
+            color: var(--negative-color) !important;
+            font-weight: 700 !important;
+            background-color: rgba(220, 53, 69, 0.1) !important;
+        }
+        
+        .diff-row {
+            border-top: 1px solid var(--table-border) !important;
+            border-bottom: 1px solid var(--table-border) !important;
+        }
+        
+        .diff-row .variable-name {
+            font-style: italic;
+            font-size: 0.9em;
+            color: var(--card-text);
+        }
+        
+        /* Estilos para el botón de gráficos */
+        .chart-button {
+            background: linear-gradient(90deg, #4a6fa5 0%, #2c4c7c 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-size: clamp(0.8rem, 1.8vw, 1rem);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 8px var(--shadow-color);
+        }
+        
+        .chart-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+        
+        .chart-button:active {
+            transform: translateY(0);
+        }
+        
+        /* Estilos para el modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--modal-bg);
+            z-index: 1000;
+            overflow-y: auto;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal-content {
+            background-color: var(--modal-content-bg);
+            margin: 30px auto;
+            padding: 0;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 900px;
+            box-shadow: 0 10px 30px var(--shadow-color);
+            animation: slideIn 0.3s ease;
+            overflow: hidden;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal-header {
+            background-color: var(--modal-header-bg);
+            color: var(--modal-header-text);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            margin: 0;
+        }
+        
+        .close {
+            color: var(--modal-close-color);
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        
+        .close:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .modal-body {
+            padding: 20px;
+            background-color: var(--modal-content-bg);
+        }
+        
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+        
+        .chart-wrapper {
+            background-color: var(--chart-container-bg);
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 8px var(--shadow-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: var(--card-transition);
+            transform: var(--card-transform);
+        }
+        
+        .chart-wrapper:hover {
+            transform: var(--card-hover-transform);
+            box-shadow: var(--card-hover-shadow);
+        }
+        
+        .chart-wrapper h3 {
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            margin-bottom: 15px;
+            color: var(--card-text);
+            text-align: center;
+            transition: color 0.3s ease;
+        }
+        
+        .chart-wrapper:hover h3 {
+            color: var(--card-value);
+        }
+        
+        .chart-container {
+            width: 100%;
+            height: 250px;
+            position: relative;
+        }
+        
+        .no-data {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 250px;
+            color: var(--neutral-color);
+            font-style: italic;
+        }
+        
+        @media (max-width: 1200px) {
+            .container {
+                margin: 0 10px;
+            }
+            
+            .data-table td {
+                max-width: 120px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+            }
+            
+            .container {
+                border-radius: 10px;
+            }
+            
+            .header {
+                padding: 15px 15px;
+            }
+            
+            .controls {
+                padding: 15px 15px;
+            }
+            
+            .advisor-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .advisor-selector {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            
+            .advisor-selector label {
+                min-width: auto;
+                text-align: center;
+            }
+            
+            .dashboard {
+                padding: 15px;
+            }
+            
+            .summary-cards {
+                flex-direction: column;
+            }
+            
+            .data-table {
+                margin-top: 10px;
+            }
+            
+            .data-table td {
+                max-width: 100px;
+                padding: 2px 6px;
+            }
+            
+            .data-table th {
+                padding: 3px 6px;
+            }
+            
+            .loading {
+                height: 120px;
+            }
+            
+            .spinner {
+                width: 20px;
+                height: 20px;
+            }
+            
+            .error, .info {
+                margin: 10px 0;
+                padding: 10px;
+            }
+            
+            .total-indicator {
+                margin-bottom: 10px;
+                padding: 5px 10px;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 15px auto;
+            }
+            
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.3rem;
+            }
+            
+            .header p {
+                font-size: 0.9rem;
+            }
+            
+            .data-table {
+                font-size: 0.7rem;
+            }
+            
+            .data-table td {
+                max-width: 80px;
+                padding: 1px 4px;
+            }
+            
+            .data-table th {
+                padding: 2px 4px;
+                font-size: 0.75rem;
+            }
+            
+            .variable-name {
+                min-width: 80px;
+                max-width: 100px;
+                font-size: 0.75rem;
+            }
+            
+            .diff-row .variable-name {
+                font-size: 0.7rem;
+            }
+            
+            .summary-card {
+                min-width: 100%;
+            }
+            
+            .modal-header h2 {
+                font-size: 1.2rem;
+            }
+            
+            .chart-container {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="back-button" onclick="window.location.href='index.html'" aria-label="Volver al inicio">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h1>Dashboard de Cartera</h1>
+            <p>Análisis de resultados por asesor y fecha</p>
+            <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema">
+                <span class="theme-icon">🌙</span>
+            </button>
+        </div>
+        
+        <div class="controls">
+            <div class="advisor-controls">
+                <div class="advisor-selector">
+                    <label for="advisor">Seleccionar Asesor:</label>
+                    <select id="advisor">
+                        <option value="">-- Todos los asesores --</option>
+                    </select>
+                </div>
+                <button id="chartButton" class="chart-button" style="display: none;">
+                    <span>📊</span> Ver Gráficos
+                </button>
+            </div>
+        </div>
+        
+        <div class="dashboard">
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <span>Cargando datos...</span>
+            </div>
+            
+            <div id="error" class="error" style="display: none;"></div>
+            
+            <div id="info" class="info" style="display: none;">
+                Selecciona un asesor para ver los datos detallados
+            </div>
+            
+            <div id="summaryCards" class="summary-cards" style="display: none;"></div>
+            
+            <div id="tableContainer" class="table-container" style="display: none;">
+                <div id="totalIndicator" class="total-indicator" style="display: none;">
+                    Mostrando totales de todos los asesores
+                </div>
+                <table id="dataTable" class="data-table">
+                    <thead id="tableHead"></thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para gráficos -->
+    <div id="chartModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Gráficos de Cartera</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="chartsContainer" class="charts-container">
+                    <!-- Los gráficos se generarán aquí dinámicamente -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const advisorSelect = document.getElementById('advisor');
+            const loading = document.getElementById('loading');
+            const errorDiv = document.getElementById('error');
+            const infoDiv = document.getElementById('info');
+            const tableContainer = document.getElementById('tableContainer');
+            const totalIndicator = document.getElementById('totalIndicator');
+            const summaryCards = document.getElementById('summaryCards');
+            const tableHead = document.getElementById('tableHead');
+            const tableBody = document.getElementById('tableBody');
+            const chartButton = document.getElementById('chartButton');
+            const chartModal = document.getElementById('chartModal');
+            const chartsContainer = document.getElementById('chartsContainer');
+            const closeModal = document.querySelector('.close');
+            
+            // Configuración del modo oscuro
+            const themeToggle = document.getElementById('themeToggle');
+            const themeIcon = document.querySelector('.theme-icon');
+            
+            // Verificar si hay una preferencia guardada
+            const currentTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            updateThemeIcon(currentTheme);
+            
+            // Función para actualizar el ícono del tema
+            function updateThemeIcon(theme) {
+                themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+            }
+            
+            // Event listener para el botón de tema
+            themeToggle.addEventListener('click', function() {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateThemeIcon(newTheme);
+            });
+            
+            // URL del archivo CSV
+            const csvUrl = 'https://raw.githubusercontent.com/Dito84/QQWWBC/refs/heads/main/EstadoCartera';
+            
+            // Variables a mostrar
+            const variables = [
+                'Tecnologia', 'Cartera', 'Clientes', 'Banca_Com', 'Mora', 
+                'Clientes Mora', '% Mora', 'Desen_$US', 'Num_Desen', 
+                'Meta_Clientes', 'Meta_Desembolsos', 'Meta_Cartera'
+            ];
+            
+            // Variables numéricas que se pueden sumar
+            const numericVariables = [
+                'Cartera', 'Clientes', 'Banca_Com', 'Mora', 
+                'Clientes Mora', 'Desen_$US', 'Num_Desen', 
+                'Meta_Clientes', 'Meta_Desembolsos', 'Meta_Cartera'
+            ];
+            
+            // Variables para las que se mostrará diferencia (normales)
+            const diffVariables = ['Cartera', 'Clientes', 'Banca_Com'];
+            
+            // Variables para las que se mostrará diferencia (con lógica invertida)
+            const moraDiffVariables = ['Mora', 'Clientes Mora'];
+            
+            // Variables de meta para las que se mostrará cumplimiento
+            const metaVariables = ['Meta_Clientes', 'Meta_Desembolsos', 'Meta_Cartera'];
+            
+            // Almacenar datos para los gráficos
+            let chartData = {
+                isAllAdvisors: false,
+                tecnologiaTotals: null,
+                advisorData: null,
+                totalVariations: null
+            };
+            
+            // Función para abreviar nombres de tecnología
+            function abbreviateTecnologia(tecnologia) {
+                if (tecnologia === 'Banca Comunal') {
+                    return 'Banca Com.';
+                } else if (tecnologia === 'Credito Individual') {
+                    return 'Credito Ind.';
+                }
+                return tecnologia;
+            }
+            
+            // Función para convertir fecha de Excel a JavaScript
+            function excelDateToJSDate(excelDate) {
+                const daysSince1900 = parseInt(excelDate);
+                const jsDate = new Date(Date.UTC(1899, 11, 30));
+                jsDate.setUTCDate(jsDate.getUTCDate() + daysSince1900);
+                
+                const day = String(jsDate.getUTCDate()).padStart(2, '0');
+                const month = String(jsDate.getUTCMonth() + 1).padStart(2, '0');
+                const year = jsDate.getUTCFullYear();
+                
+                return `${day}/${month}/${year}`;
+            }
+            
+            // Función para parsear CSV con espacios y comillas
+            function parseCSV(text) {
+                const lines = text.split(/\r?\n/);
+                const result = [];
+                let headers = null;
+                
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i].trim();
+                    if (!line) continue;
+                    
+                    const regex = /(".*?"|[^,]+)(?=\s*,|\s*$)/g;
+                    const values = [];
+                    let match;
+                    
+                    while ((match = regex.exec(line)) !== null) {
+                        values.push(match[1]);
+                    }
+                    
+                    const cleanedValues = values.map(v => {
+                        let cleaned = v.trim();
+                        if (cleaned.startsWith('"') && cleaned.endsWith('"')) {
+                            cleaned = cleaned.substring(1, cleaned.length - 1);
+                        }
+                        return cleaned;
+                    });
+                    
+                    if (i === 0) {
+                        headers = cleanedValues;
+                    } else {
+                        const obj = {};
+                        headers.forEach((header, index) => {
+                            if (header === 'Fecha' && !isNaN(cleanedValues[index])) {
+                                obj[header] = excelDateToJSDate(cleanedValues[index]);
+                            } else {
+                                obj[header] = cleanedValues[index] || '';
+                            }
+                        });
+                        result.push(obj);
+                    }
+                }
+                
+                return result;
+            }
+            
+            // Función para convertir string a número
+            function parseNumber(str) {
+                if (str === '' || str === null || str === undefined) return 0;
+                
+                let cleaned = str.toString().replace(/\s/g, '');
+                
+                if (cleaned.includes(',') && cleaned.includes('.')) {
+                    cleaned = cleaned.replace(/,/g, '');
+                } else if (cleaned.includes(',')) {
+                    cleaned = cleaned.replace(',', '.');
+                }
+                
+                const num = parseFloat(cleaned);
+                return isNaN(num) ? 0 : num;
+            }
+            
+            // Función para formatear número
+            function formatNumber(num) {
+                if (num === 0) return '0';
+                
+                const isInteger = Number.isInteger(num);
+                
+                if (isInteger) {
+                    return num.toLocaleString('es-ES');
+                } else {
+                    return num.toLocaleString('es-ES', { 
+                        minimumFractionDigits: 2, 
+                        maximumFractionDigits: 2 
+                    });
+                }
+            }
+            
+            // Función para ordenar fechas
+            function sortDates(dates) {
+                return dates.sort((a, b) => {
+                    const [d1, m1, y1] = a.split('/').map(Number);
+                    const [d2, m2, y2] = b.split('/').map(Number);
+                    return new Date(y1, m1-1, d1) - new Date(y2, m2-1, d2);
+                });
+            }
+            
+            // Función para crear tarjetas de resumen
+            function createSummaryCards(data, isAllAdvisors) {
+                summaryCards.innerHTML = '';
+                
+                if (isAllAdvisors) {
+                    // Para todos los asesores - mostrar totales por tecnología
+                    const tecnologiaTotals = {
+                        'Banca Comunal': { Cartera: 0, Clientes: 0, Mora: 0 },
+                        'Credito Individual': { Cartera: 0, Clientes: 0, Mora: 0 }
+                    };
+                    
+                    // Obtener todas las fechas y ordenarlas
+                    const allDates = [];
+                    Object.keys(data).forEach(advisor => {
+                        Object.keys(data[advisor]).forEach(date => {
+                            if (!allDates.includes(date)) {
+                                allDates.push(date);
+                            }
+                        });
+                    });
+                    
+                    const sortedDates = sortDates(allDates);
+                    
+                    // Encontrar la última fecha con datos disponibles
+                    let lastDateWithData = null;
+                    for (let i = sortedDates.length - 1; i >= 0; i--) {
+                        const date = sortedDates[i];
+                        let hasData = false;
+                        
+                        for (const advisor of Object.keys(data)) {
+                            if (data[advisor][date] && data[advisor][date]['Cartera'] && 
+                                data[advisor][date]['Cartera'] !== '' && 
+                                data[advisor][date]['Cartera'] !== '0') {
+                                hasData = true;
+                                break;
+                            }
+                        }
+                        
+                        if (hasData) {
+                            lastDateWithData = date;
+                            break;
+                        }
+                    }
+                    
+                    if (!lastDateWithData) {
+                        return;
+                    }
+                    
+                    // Sumar por tecnología para la última fecha con datos
+                    Object.keys(data).forEach(advisor => {
+                        const advisorData = data[advisor][lastDateWithData];
+                        if (advisorData && advisorData['Tecnologia'] && advisorData['Cartera']) {
+                            const tecnologia = advisorData['Tecnologia'];
+                            if (tecnologiaTotals[tecnologia]) {
+                                tecnologiaTotals[tecnologia]['Cartera'] += parseNumber(advisorData['Cartera']);
+                                tecnologiaTotals[tecnologia]['Clientes'] += parseNumber(advisorData['Clientes']);
+                                tecnologiaTotals[tecnologia]['Mora'] += parseNumber(advisorData['Mora']);
+                            }
+                        }
+                    });
+                    
+                    // Guardar datos para los gráficos
+                    chartData.isAllAdvisors = true;
+                    chartData.tecnologiaTotals = tecnologiaTotals;
+                    
+                    // Crear tarjetas para cada tecnología
+                    Object.keys(tecnologiaTotals).forEach(tecnologia => {
+                        const card = document.createElement('div');
+                        card.className = 'summary-card tecnologia-card'; // Añadimos la clase tecnologia-card
+                        
+                        const totalCartera = tecnologiaTotals[tecnologia]['Cartera'];
+                        const totalClientes = tecnologiaTotals[tecnologia]['Clientes'];
+                        const totalMora = tecnologiaTotals[tecnologia]['Mora'];
+                        
+                        const abbreviatedTecnologia = abbreviateTecnologia(tecnologia);
+                        
+                        card.innerHTML = `
+                            <h3>${abbreviatedTecnologia}</h3>
+                            <div class="value">Cartera: ${formatNumber(totalCartera)}</div>
+                            <div class="value">Clientes: ${formatNumber(totalClientes)}</div>
+                            <div class="value">Mora: ${formatNumber(totalMora)}</div>
+                        `;
+                        
+                        summaryCards.appendChild(card);
+                    });
+                    
+                    // Calcular diferencias entre primera y última fecha con datos
+                    let firstDateWithData = null;
+                    for (let i = 0; i < sortedDates.length; i++) {
+                        const date = sortedDates[i];
+                        let hasData = false;
+                        
+                        for (const advisor of Object.keys(data)) {
+                            if (data[advisor][date] && data[advisor][date]['Cartera'] && 
+                                data[advisor][date]['Cartera'] !== '' && 
+                                data[advisor][date]['Cartera'] !== '0') {
+                                hasData = true;
+                                break;
+                            }
+                        }
+                        
+                        if (hasData) {
+                            firstDateWithData = date;
+                            break;
+                        }
+                    }
+                    
+                    if (firstDateWithData && lastDateWithData && firstDateWithData !== lastDateWithData) {
+                        const firstTotals = {
+                            'Banca Comunal': { Cartera: 0, Clientes: 0, Mora: 0 },
+                            'Credito Individual': { Cartera: 0, Clientes: 0, Mora: 0 }
+                        };
+                        
+                        // Sumar por tecnología para la primera fecha con datos
+                        Object.keys(data).forEach(advisor => {
+                            const advisorData = data[advisor][firstDateWithData];
+                            if (advisorData && advisorData['Tecnologia'] && advisorData['Cartera']) {
+                                const tecnologia = advisorData['Tecnologia'];
+                                if (firstTotals[tecnologia]) {
+                                    firstTotals[tecnologia]['Cartera'] += parseNumber(advisorData['Cartera']);
+                                    firstTotals[tecnologia]['Clientes'] += parseNumber(advisorData['Clientes']);
+                                    firstTotals[tecnologia]['Mora'] += parseNumber(advisorData['Mora']);
+                                }
+                            }
+                        });
+                        
+                        // Crear tarjetas de diferencias
+                        Object.keys(tecnologiaTotals).forEach(tecnologia => {
+                            const card = document.createElement('div');
+                            card.className = 'summary-card variacion-card'; // Añadimos la clase variacion-card
+                            
+                            const diffCartera = tecnologiaTotals[tecnologia]['Cartera'] - firstTotals[tecnologia]['Cartera'];
+                            const diffClientes = tecnologiaTotals[tecnologia]['Clientes'] - firstTotals[tecnologia]['Clientes'];
+                            const diffMora = tecnologiaTotals[tecnologia]['Mora'] - firstTotals[tecnologia]['Mora'];
+                            
+                            const diffCarteraClass = diffCartera >= 0 ? 'positive' : 'negative';
+                            const diffClientesClass = diffClientes >= 0 ? 'positive' : 'negative';
+                            const diffMoraClass = diffMora <= 0 ? 'positive' : 'negative'; // Invertido para mora
+                            
+                            // Usamos flechas en lugar de signos
+                            const carteraArrow = diffCartera >= 0 ? '↑' : '↓';
+                            const clientesArrow = diffClientes >= 0 ? '↑' : '↓';
+                            const moraArrow = diffMora <= 0 ? '↑' : '↓'; // Invertido para mora
+                            
+                            const abbreviatedTecnologia = abbreviateTecnologia(tecnologia);
+                            
+                            card.innerHTML = `
+                                <h3>Var. ${abbreviatedTecnologia}</h3>
+                                <div class="diff ${diffCarteraClass}">Cartera: ${carteraArrow} ${formatNumber(Math.abs(diffCartera))}</div>
+                                <div class="diff ${diffClientesClass}">Clientes: ${clientesArrow} ${formatNumber(Math.abs(diffClientes))}</div>
+                                <div class="diff ${diffMoraClass}">Mora: ${moraArrow} ${formatNumber(Math.abs(diffMora))}</div>
+                            `;
+                            
+                            summaryCards.appendChild(card);
+                        });
+                        
+                        // Crear tarjeta de totales generales
+                        const totalCartera = tecnologiaTotals['Banca Comunal']['Cartera'] + tecnologiaTotals['Credito Individual']['Cartera'];
+                        const totalClientes = tecnologiaTotals['Banca Comunal']['Clientes'] + tecnologiaTotals['Credito Individual']['Clientes'];
+                        const totalMora = tecnologiaTotals['Banca Comunal']['Mora'] + tecnologiaTotals['Credito Individual']['Mora'];
+                        
+                        const totalDiffCartera = totalCartera - (firstTotals['Banca Comunal']['Cartera'] + firstTotals['Credito Individual']['Cartera']);
+                        const totalDiffClientes = totalClientes - (firstTotals['Banca Comunal']['Clientes'] + firstTotals['Credito Individual']['Clientes']);
+                        const totalDiffMora = totalMora - (firstTotals['Banca Comunal']['Mora'] + firstTotals['Credito Individual']['Mora']);
+                        
+                        const totalDiffCarteraClass = totalDiffCartera >= 0 ? 'positive' : 'negative';
+                        const totalDiffClientesClass = totalDiffClientes >= 0 ? 'positive' : 'negative';
+                        const totalDiffMoraClass = totalDiffMora <= 0 ? 'positive' : 'negative'; // Invertido para mora
+                        
+                        // Usamos flechas en lugar de signos
+                        const totalCarteraArrow = totalDiffCartera >= 0 ? '↑' : '↓';
+                        const totalClientesArrow = totalDiffClientes >= 0 ? '↑' : '↓';
+                        const totalMoraArrow = totalDiffMora <= 0 ? '↑' : '↓'; // Invertido para mora
+                        
+                        // Guardar datos de variaciones para el gráfico
+                        chartData.totalVariations = {
+                            cartera: totalDiffCartera,
+                            clientes: totalDiffClientes,
+                            mora: totalDiffMora,
+                            carteraPositive: totalDiffCartera >= 0,
+                            clientesPositive: totalDiffClientes >= 0,
+                            moraPositive: totalDiffMora <= 0 // Invertido para mora
+                        };
+                        
+                        const totalCard = document.createElement('div');
+                        totalCard.className = 'summary-card diferencia-diciembre'; // Solo la clase diferencia-diciembre
+                        totalCard.innerHTML = `
+                            <h3>Diferencia a Diciembre</h3>
+                            <div class="diff ${totalDiffCarteraClass}">Var. Cartera: ${totalCarteraArrow} ${formatNumber(Math.abs(totalDiffCartera))}</div>
+                            <div class="diff ${totalDiffClientesClass}">Var. Clientes: ${totalClientesArrow} ${formatNumber(Math.abs(totalDiffClientes))}</div>
+                            <div class="diff ${totalDiffMoraClass}">Var. Mora: ${totalMoraArrow} ${formatNumber(Math.abs(totalDiffMora))}</div>
+                        `;
+                        
+                        summaryCards.appendChild(totalCard);
+                    }
+                    
+                } else {
+                    // Para un asesor individual - mostrar diferencias entre primera y última fecha
+                    const dates = sortDates(Object.keys(data));
+                    
+                    // Guardar datos para los gráficos
+                    chartData.isAllAdvisors = false;
+                    chartData.advisorData = data;
+                    
+                    if (dates.length > 1) {
+                        // Encontrar primera y última fecha con datos
+                        let firstDateWithData = null;
+                        let lastDateWithData = null;
+                        
+                        for (let i = 0; i < dates.length; i++) {
+                            const date = dates[i];
+                            if (data[date] && data[date]['Cartera'] && 
+                                data[date]['Cartera'] !== '' && 
+                                data[date]['Cartera'] !== '0') {
+                                firstDateWithData = date;
+                                break;
+                            }
+                        }
+                        
+                        for (let i = dates.length - 1; i >= 0; i--) {
+                            const date = dates[i];
+                            if (data[date] && data[date]['Cartera'] && 
+                                data[date]['Cartera'] !== '' && 
+                                data[date]['Cartera'] !== '0') {
+                                lastDateWithData = date;
+                                break;
+                            }
+                        }
+                        
+                        if (firstDateWithData && lastDateWithData && firstDateWithData !== lastDateWithData) {
+                            const firstData = data[firstDateWithData];
+                            const lastData = data[lastDateWithData];
+                            
+                            const diffCartera = parseNumber(lastData['Cartera']) - parseNumber(firstData['Cartera']);
+                            const diffClientes = parseNumber(lastData['Clientes']) - parseNumber(firstData['Clientes']);
+                            const diffMora = parseNumber(lastData['Mora']) - parseNumber(firstData['Mora']);
+                            
+                            const diffCarteraClass = diffCartera >= 0 ? 'positive' : 'negative';
+                            const diffClientesClass = diffClientes >= 0 ? 'positive' : 'negative';
+                            const diffMoraClass = diffMora <= 0 ? 'positive' : 'negative'; // Invertido para mora
+                            
+                            // Usamos flechas en lugar de signos
+                            const carteraArrow = diffCartera >= 0 ? '↑' : '↓';
+                            const clientesArrow = diffClientes >= 0 ? '↑' : '↓';
+                            const moraArrow = diffMora <= 0 ? '↑' : '↓'; // Invertido para mora
+                            
+                            // Guardar datos de variaciones para el gráfico
+                            chartData.totalVariations = {
+                                cartera: diffCartera,
+                                clientes: diffClientes,
+                                mora: diffMora,
+                                carteraPositive: diffCartera >= 0,
+                                clientesPositive: diffClientes >= 0,
+                                moraPositive: diffMora <= 0 // Invertido para mora
+                            };
+                            
+                            const card = document.createElement('div');
+                            card.className = 'summary-card';
+                            card.innerHTML = `
+                                <h3>Variacion a Diciembre</h3>
+                                <div class="diff ${diffCarteraClass}">Cartera: ${carteraArrow} ${formatNumber(Math.abs(diffCartera))}</div>
+                                <div class="diff ${diffClientesClass}">Clientes: ${clientesArrow} ${formatNumber(Math.abs(diffClientes))}</div>
+                                <div class="diff ${diffMoraClass}">Mora: ${moraArrow} ${formatNumber(Math.abs(diffMora))}</div>
+                            `;
+                            
+                            summaryCards.appendChild(card);
+                        }
+                    }
+                }
+                
+                summaryCards.style.display = 'flex';
+                chartButton.style.display = 'flex';
+            }
+            
+            // Función para crear una fila de diferencia (normal)
+            function createDiffRow(variableName, dates, data, isTotalView) {
+                const row = document.createElement('tr');
+                row.className = 'diff-row';
+                
+                const varCell = document.createElement('td');
+                varCell.textContent = 'Dif. ' + variableName;
+                varCell.className = 'variable-name';
+                row.appendChild(varCell);
+                
+                for (let i = 0; i < dates.length; i++) {
+                    const cell = document.createElement('td');
+                    
+                    if (i === 0) {
+                        cell.textContent = '-';
+                        cell.className = 'empty-cell';
+                    } else {
+                        let currentValue, previousValue;
+                        
+                        if (isTotalView) {
+                            currentValue = data[dates[i]][variableName];
+                            previousValue = data[dates[i-1]][variableName];
+                        } else {
+                            currentValue = data[dates[i]][variableName];
+                            previousValue = data[dates[i-1]][variableName];
+                        }
+                        
+                        const currentNum = parseNumber(currentValue);
+                        const previousNum = parseNumber(previousValue);
+                        
+                        if (currentNum === 0) {
+                            cell.textContent = '0';
+                            cell.className = 'diff-neutral';
+                        } else {
+                            const diff = currentNum - previousNum;
+                            const formattedDiff = formatNumber(diff);
+                            
+                            if (diff > 0) {
+                                cell.textContent = '↑ ' + formattedDiff;
+                                cell.className = 'diff-positive';
+                            } else if (diff < 0) {
+                                cell.textContent = '↓ ' + formattedDiff.substring(1); // Eliminar el signo negativo
+                                cell.className = 'diff-negative';
+                            } else {
+                                cell.textContent = '0';
+                                cell.className = 'diff-neutral';
+                            }
+                        }
+                    }
+                    
+                    row.appendChild(cell);
+                }
+                
+                return row;
+            }
+            
+            // Función para crear una fila de diferencia (lógica invertida para mora)
+            function createMoraDiffRow(variableName, dates, data, isTotalView) {
+                const row = document.createElement('tr');
+                row.className = 'diff-row';
+                
+                const varCell = document.createElement('td');
+                varCell.textContent = 'Dif. ' + variableName;
+                varCell.className = 'variable-name';
+                row.appendChild(varCell);
+                
+                for (let i = 0; i < dates.length; i++) {
+                    const cell = document.createElement('td');
+                    
+                    if (i === 0) {
+                        cell.textContent = '-';
+                        cell.className = 'empty-cell';
+                    } else {
+                        let currentValue, previousValue;
+                        
+                        if (isTotalView) {
+                            currentValue = data[dates[i]][variableName];
+                            previousValue = data[dates[i-1]][variableName];
+                        } else {
+                            currentValue = data[dates[i]][variableName];
+                            previousValue = data[dates[i-1]][variableName];
+                        }
+                        
+                        const currentNum = parseNumber(currentValue);
+                        const previousNum = parseNumber(previousValue);
+                        
+                        if (currentNum === 0) {
+                            cell.textContent = '0';
+                            cell.className = 'diff-neutral';
+                        } else {
+                            const diff = currentNum - previousNum;
+                            const formattedDiff = formatNumber(diff);
+                            
+                            if (diff > 0) {
+                                cell.textContent = '↓ ' + formattedDiff; // Invertido para mora
+                                cell.className = 'mora-positive';
+                            } else if (diff < 0) {
+                                cell.textContent = '↑ ' + formattedDiff.substring(1); // Invertido para mora
+                                cell.className = 'mora-negative';
+                            } else {
+                                cell.textContent = '0';
+                                cell.className = 'diff-neutral';
+                            }
+                        }
+                    }
+                    
+                    row.appendChild(cell);
+                }
+                
+                return row;
+            }
+            
+            // Función para crear una fila de cumplimiento de metas
+            function createMetaRow(metaVariable, dates, data, isTotalView) {
+                const row = document.createElement('tr');
+                row.className = 'diff-row';
+                
+                const varCell = document.createElement('td');
+                varCell.textContent = 'Vs. Meta ' + metaVariable;
+                varCell.className = 'variable-name';
+                row.appendChild(varCell);
+                
+                for (let i = 0; i < dates.length; i++) {
+                    const cell = document.createElement('td');
+                    
+                    const tecnologia = data[dates[i]]['Tecnologia'];
+                    let realValue, metaValue;
+                    
+                    if (isTotalView) {
+                        realValue = 0;
+                        metaValue = 0;
+                        cell.textContent = '-';
+                        cell.className = 'empty-cell';
+                    } else {
+                        if (tecnologia === 'Banca Comunal') {
+                            if (metaVariable === 'Meta_Clientes') {
+                                realValue = data[dates[i]]['Clientes'];
+                                metaValue = data[dates[i]]['Meta_Clientes'];
+                            } else {
+                                realValue = 0;
+                                metaValue = 0;
+                                cell.textContent = '-';
+                                cell.className = 'empty-cell';
+                                row.appendChild(cell);
+                                continue;
+                            }
+                        } else if (tecnologia === 'Credito Individual') {
+                            if (metaVariable === 'Meta_Clientes') {
+                                realValue = data[dates[i]]['Clientes'];
+                                metaValue = data[dates[i]]['Meta_Clientes'];
+                            } else if (metaVariable === 'Meta_Desembolsos') {
+                                realValue = data[dates[i]]['Desen_$US'];
+                                metaValue = data[dates[i]]['Meta_Desembolsos'];
+                            } else if (metaVariable === 'Meta_Cartera') {
+                                realValue = data[dates[i]]['Cartera'];
+                                metaValue = data[dates[i]]['Meta_Cartera'];
+                            }
+                        } else {
+                            realValue = 0;
+                            metaValue = 0;
+                            cell.textContent = '-';
+                            cell.className = 'empty-cell';
+                            row.appendChild(cell);
+                            continue;
+                        }
+                        
+                        const realNum = parseNumber(realValue);
+                        const metaNum = parseNumber(metaValue);
+                        
+                        if (realNum === 0) {
+                            cell.textContent = '0';
+                            cell.className = 'diff-neutral';
+                        } else {
+                            const diff = realNum - metaNum;
+                            const formattedDiff = formatNumber(diff);
+                            
+                            if (diff > 0) {
+                                cell.textContent = '↑ ' + formattedDiff;
+                                cell.className = 'meta-positive';
+                            } else if (diff < 0) {
+                                cell.textContent = '↓ ' + formattedDiff.substring(1);
+                                cell.className = 'meta-negative';
+                            } else {
+                                cell.textContent = '0';
+                                cell.className = 'diff-neutral';
+                            }
+                        }
+                    }
+                    
+                    row.appendChild(cell);
+                }
+                
+                return row;
+            }
+            
+            // Función para cargar datos
+            async function loadData() {
+                try {
+                    const response = await fetch(csvUrl);
+                    if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
+                    
+                    const text = await response.text();
+                    const data = parseCSV(text);
+                    
+                    const advisors = {};
+                    const totalsByDate = {};
+                    
+                    data.forEach(row => {
+                        const advisor = row.Asesor;
+                        const date = row.Fecha;
+                        
+                        if (!advisor || !date) return;
+                        
+                        if (!advisors[advisor]) {
+                            advisors[advisor] = {};
+                        }
+                        
+                        if (!advisors[advisor][date]) {
+                            advisors[advisor][date] = {};
+                        }
+                        
+                        variables.forEach(variable => {
+                            advisors[advisor][date][variable] = row[variable] || '';
+                        });
+                        
+                        if (!totalsByDate[date]) {
+                            totalsByDate[date] = {};
+                            numericVariables.forEach(variable => {
+                                totalsByDate[date][variable] = 0;
+                            });
+                        }
+                        
+                        numericVariables.forEach(variable => {
+                            const value = row[variable];
+                            const numValue = parseNumber(value);
+                            totalsByDate[date][variable] += numValue;
+                        });
+                    });
+                    
+                    advisorSelect.innerHTML = '<option value="">-- Todos los asesores --</option>';
+                    
+                    Object.keys(advisors).sort().forEach(advisor => {
+                        const option = document.createElement('option');
+                        option.value = advisor;
+                        option.textContent = advisor;
+                        advisorSelect.appendChild(option);
+                    });
+                    
+                    advisorSelect.addEventListener('change', function() {
+                        const selectedAdvisor = this.value;
+                        
+                        if (!selectedAdvisor) {
+                            const dates = sortDates(Object.keys(totalsByDate));
+                            createSummaryCards(advisors, true);
+                            buildTableTotal(dates, totalsByDate);
+                            tableContainer.style.display = 'block';
+                            infoDiv.style.display = 'none';
+                            totalIndicator.style.display = 'block';
+                        } else {
+                            const dates = sortDates(Object.keys(advisors[selectedAdvisor]));
+                            createSummaryCards(advisors[selectedAdvisor], false);
+                            buildTable(selectedAdvisor, dates, advisors[selectedAdvisor]);
+                            tableContainer.style.display = 'block';
+                            infoDiv.style.display = 'none';
+                            totalIndicator.style.display = 'none';
+                        }
+                    });
+                    
+                    // Cargar por defecto "Todos los asesores"
+                    setTimeout(() => {
+                        advisorSelect.value = "";
+                        advisorSelect.dispatchEvent(new Event('change'));
+                    }, 100);
+                    
+                    loading.style.display = 'none';
+                    
+                } catch (error) {
+                    console.error('Error al cargar datos:', error);
+                    loading.style.display = 'none';
+                    errorDiv.textContent = `Error al cargar datos: ${error.message}`;
+                    errorDiv.style.display = 'block';
+                }
+            }
+            
+            // Función para construir la tabla de un asesor
+            function buildTable(advisor, dates, advisorData) {
+                tableHead.innerHTML = '';
+                tableBody.innerHTML = '';
+                
+                const headerRow = document.createElement('tr');
+                
+                const cornerCell = document.createElement('th');
+                cornerCell.textContent = 'Variable';
+                headerRow.appendChild(cornerCell);
+                
+                dates.forEach(date => {
+                    const th = document.createElement('th');
+                    th.textContent = date;
+                    th.className = 'date-header';
+                    headerRow.appendChild(th);
+                });
+                
+                tableHead.appendChild(headerRow);
+                
+                variables.forEach(variable => {
+                    const row = document.createElement('tr');
+                    
+                    const varCell = document.createElement('td');
+                    varCell.textContent = variable;
+                    varCell.className = 'variable-name';
+                    row.appendChild(varCell);
+                    
+                    dates.forEach(date => {
+                        const cell = document.createElement('td');
+                        let value = advisorData[date][variable];
+                        
+                        // Aplicar abreviatura solo para la variable Tecnologia
+                        if (variable === 'Tecnologia') {
+                            value = abbreviateTecnologia(value);
+                        }
+                        
+                        if (value === '') {
+                            cell.textContent = '-';
+                            cell.className = 'empty-cell';
+                        } else {
+                            cell.textContent = value;
+                        }
+                        
+                        row.appendChild(cell);
+                    });
+                    
+                    tableBody.appendChild(row);
+                    
+                    if (diffVariables.includes(variable)) {
+                        const diffRow = createDiffRow(variable, dates, advisorData, false);
+                        tableBody.appendChild(diffRow);
+                    } else if (moraDiffVariables.includes(variable)) {
+                        const moraDiffRow = createMoraDiffRow(variable, dates, advisorData, false);
+                        tableBody.appendChild(moraDiffRow);
+                    } else if (metaVariables.includes(variable)) {
+                        const metaRow = createMetaRow(variable, dates, advisorData, false);
+                        tableBody.appendChild(metaRow);
+                    }
+                });
+            }
+            
+            // Función para construir la tabla de totales
+            function buildTableTotal(dates, totalsData) {
+                tableHead.innerHTML = '';
+                tableBody.innerHTML = '';
+                
+                const headerRow = document.createElement('tr');
+                
+                const cornerCell = document.createElement('th');
+                cornerCell.textContent = 'Variable';
+                headerRow.appendChild(cornerCell);
+                
+                dates.forEach(date => {
+                    const th = document.createElement('th');
+                    th.textContent = date;
+                    th.className = 'date-header';
+                    headerRow.appendChild(th);
+                });
+                
+                tableHead.appendChild(headerRow);
+                
+                numericVariables.forEach(variable => {
+                    const row = document.createElement('tr');
+                    
+                    const varCell = document.createElement('td');
+                    varCell.textContent = variable;
+                    varCell.className = 'variable-name';
+                    row.appendChild(varCell);
+                    
+                    dates.forEach(date => {
+                        const cell = document.createElement('td');
+                        const value = totalsData[date][variable];
+                        
+                        cell.textContent = formatNumber(value);
+                        
+                        row.appendChild(cell);
+                    });
+                    
+                    tableBody.appendChild(row);
+                    
+                    if (diffVariables.includes(variable)) {
+                        const diffRow = createDiffRow(variable, dates, totalsData, true);
+                        tableBody.appendChild(diffRow);
+                    } else if (moraDiffVariables.includes(variable)) {
+                        const moraDiffRow = createMoraDiffRow(variable, dates, totalsData, true);
+                        tableBody.appendChild(moraDiffRow);
+                    }
+                });
+            }
+            
+            // Función para crear gráficos
+            function createCharts() {
+                chartsContainer.innerHTML = '';
+                
+                if (chartData.isAllAdvisors && chartData.tecnologiaTotals) {
+                    // Crear gráficos para todos los asesores
+                    const tecnologiaTotals = chartData.tecnologiaTotals;
+                    
+                    // Gráfico de Cartera por Tecnología
+                    createPieChart(
+                        'Cartera por Tecnología',
+                        [
+                            { label: abbreviateTecnologia('Banca Comunal'), value: tecnologiaTotals['Banca Comunal']['Cartera'] },
+                            { label: abbreviateTecnologia('Credito Individual'), value: tecnologiaTotals['Credito Individual']['Cartera'] }
+                        ],
+                        ['#4a6fa5', '#667eea']
+                    );
+                    
+                    // Gráfico de Clientes por Tecnología
+                    createPieChart(
+                        'Clientes por Tecnología',
+                        [
+                            { label: abbreviateTecnologia('Banca Comunal'), value: tecnologiaTotals['Banca Comunal']['Clientes'] },
+                            { label: abbreviateTecnologia('Credito Individual'), value: tecnologiaTotals['Credito Individual']['Clientes'] }
+                        ],
+                        ['#28a745', '#20c997']
+                    );
+                    
+                    // Gráfico de Mora por Tecnología
+                    createPieChart(
+                        'Mora por Tecnología',
+                        [
+                            { label: abbreviateTecnologia('Banca Comunal'), value: tecnologiaTotals['Banca Comunal']['Mora'] },
+                            { label: abbreviateTecnologia('Credito Individual'), value: tecnologiaTotals['Credito Individual']['Mora'] }
+                        ],
+                        ['#dc3545', '#fd7e14']
+                    );
+                    
+                } else if (!chartData.isAllAdvisors && chartData.advisorData) {
+                    // Crear gráficos para un asesor individual
+                    const advisorData = chartData.advisorData;
+                    const dates = sortDates(Object.keys(advisorData));
+                    
+                    // Encontrar la última fecha con datos
+                    let lastDateWithData = null;
+                    for (let i = dates.length - 1; i >= 0; i--) {
+                        const date = dates[i];
+                        if (advisorData[date] && advisorData[date]['Cartera'] && 
+                            advisorData[date]['Cartera'] !== '' && 
+                            advisorData[date]['Cartera'] !== '0') {
+                            lastDateWithData = date;
+                            break;
+                        }
+                    }
+                    
+                    if (lastDateWithData) {
+                        const data = advisorData[lastDateWithData];
+                        
+                        // Gráfico de Cartera, Clientes y Mora
+                        createPieChart(
+                            'Distribución de Cartera, Clientes y Mora',
+                            [
+                                { label: 'Cartera', value: parseNumber(data['Cartera']) },
+                                { label: 'Clientes', value: parseNumber(data['Clientes']) },
+                                { label: 'Mora', value: parseNumber(data['Mora']) }
+                            ],
+                            ['#4a6fa5', '#28a745', '#dc3545']
+                        );
+                        
+                        // Gráfico de Desembolsos
+                        createPieChart(
+                            'Desembolsos',
+                            [
+                                { label: 'Desembolsos ($US)', value: parseNumber(data['Desen_$US']) },
+                                { label: 'Número de Desembolsos', value: parseNumber(data['Num_Desen']) }
+                            ],
+                            ['#667eea', '#20c997']
+                        );
+                        
+                        // Gráfico de Metas
+                        createPieChart(
+                            'Cumplimiento de Metas',
+                            [
+                                { label: 'Meta Clientes', value: parseNumber(data['Meta_Clientes']) },
+                                { label: 'Meta Desembolsos', value: parseNumber(data['Meta_Desembolsos']) },
+                                { label: 'Meta Cartera', value: parseNumber(data['Meta_Cartera']) }
+                            ],
+                            ['#fd7e14', '#6f42c1', '#e83e8c']
+                        );
+                    } else {
+                        chartsContainer.innerHTML = '<div class="no-data">No hay datos disponibles para mostrar gráficos</div>';
+                    }
+                } else {
+                    chartsContainer.innerHTML = '<div class="no-data">No hay datos disponibles para mostrar gráficos</div>';
+                }
+            }
+            
+            // Función para crear un gráfico de torta
+            function createPieChart(title, data, colors) {
+                const chartWrapper = document.createElement('div');
+                chartWrapper.className = 'chart-wrapper';
+                
+                const chartTitle = document.createElement('h3');
+                chartTitle.textContent = title;
+                chartWrapper.appendChild(chartTitle);
+                
+                const chartContainer = document.createElement('div');
+                chartContainer.className = 'chart-container';
+                chartWrapper.appendChild(chartContainer);
+                
+                chartsContainer.appendChild(chartWrapper);
+                
+                // Verificar si hay datos para mostrar
+                const hasData = data.some(item => item.value > 0);
+                
+                if (!hasData) {
+                    chartContainer.innerHTML = '<div class="no-data">No hay datos disponibles</div>';
+                    return;
+                }
+                
+                // Crear el gráfico
+                const ctx = document.createElement('canvas');
+                chartContainer.appendChild(ctx);
+                
+                // Obtener el tema actual
+                const isDarkTheme = document.documentElement.getAttribute('data-theme') === 'dark';
+                const textColor = isDarkTheme ? '#e0e0e0' : '#333';
+                
+                new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: data.map(item => item.label),
+                        datasets: [{
+                            data: data.map(item => item.value),
+                            backgroundColor: colors,
+                            borderColor: isDarkTheme ? '#333' : '#fff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: textColor,
+                                    font: {
+                                        size: 12
+                                    },
+                                    padding: 15
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const label = context.label || '';
+                                        const value = context.raw || 0;
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const percentage = Math.round((value / total) * 100);
+                                        return `${label}: ${formatNumber(value)} (${percentage}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Event listeners para el modal
+            chartButton.addEventListener('click', function() {
+                createCharts();
+                chartModal.style.display = 'block';
+            });
+            
+            closeModal.addEventListener('click', function() {
+                chartModal.style.display = 'none';
+            });
+            
+            window.addEventListener('click', function(event) {
+                if (event.target === chartModal) {
+                    chartModal.style.display = 'none';
+                }
+            });
+            
+            loadData();
+        });
+    </script>
+</body>
+</html>

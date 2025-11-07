@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actualización de Estados</title>
+    <style>
+        :root {
+            --bg-primary: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            --bg-secondary: rgba(255, 255, 255, 0.95);
+            --text-primary: #333;
+            --text-secondary: #1a2a6c;
+            --border-color: #ddd;
+            --input-bg: #f8f9fa;
+            --table-header: linear-gradient(to right, #1a2a6c, #2c3e50);
+            --table-hover: #f5f5f5;
+            --btn-primary: linear-gradient(to right, #1a2a6c, #2c3e50);
+            --btn-danger: linear-gradient(to right, #e74c3c, #c0392b);
+            --btn-warning: linear-gradient(to right, #f39c12, #d35400);
+            --btn-success: linear-gradient(to right, #2ecc71, #27ae60);
+            --notification-success: #2ecc71;
+            --notification-error: #e74c3c;
+            --shadow: rgba(0, 0, 0, 0.3);
+            --modal-bg: rgba(0, 0, 0, 0.5);
+            --modal-content: #fff;
+            --revisado-color: #27ae60;
+            --disabled-bg: #f8f9fa;
+            --disabled-text: #6c757d;
+            --disabled-border: #dee2e6;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: linear-gradient(135deg, #0f172a, #1e293b, #334155);
+            --bg-secondary: rgba(30, 41, 59, 0.95);
+            --text-primary: #e2e8f0;
+            --text-secondary: #93c5fd;
+            --border-color: #475569;
+            --input-bg: #1e293b;
+            --table-header: linear-gradient(to right, #1e293b, #334155);
+            --table-hover: #334155;
+            --btn-primary: linear-gradient(to right, #3b82f6, #1d4ed8);
+            --btn-danger: linear-gradient(to right, #ef4444, #b91c1c);
+            --btn-warning: linear-gradient(to right, #f59e0b, #d97706);
+            --btn-success: linear-gradient(to right, #10b981, #059669);
+            --notification-success: #10b981;
+            --notification-error: #ef4444;
+            --shadow: rgba(0, 0, 0, 0.5);
+            --modal-bg: rgba(0, 0, 0, 0.7);
+            --modal-content: #1e293b;
+            --revisado-color: #10b981;
+            --disabled-bg: #374151;
+            --disabled-text: #9ca3af;
+            --disabled-border: #4b5563;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        body {
+            background: var(--bg-primary);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-primary);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px var(--shadow);
+        }
+        
+        h1 {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+        }
+        
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--btn-primary);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            background: var(--btn-primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            white-space: nowrap;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn:disabled {
+            background: var(--btn-primary);
+            cursor: not-allowed;
+            transform: none;
+            opacity: 0.7;
+        }
+        
+        .btn-danger {
+            background: var(--btn-danger);
+        }
+        
+        .btn-warning {
+            background: var(--btn-warning);
+        }
+        
+        .btn-success {
+            background: var(--btn-success);
+        }
+        
+        .filter-container {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            background: var(--input-bg);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .filter-group label {
+            font-weight: 600;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+        
+        .filter-group input,
+        .filter-group select {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 14px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+        
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: var(--text-secondary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-secondary);
+            font-size: 14px;
+        }
+        
+        th {
+            background: var(--table-header);
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        td {
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+        
+        tr:hover {
+            background-color: var(--table-hover);
+            cursor: pointer;
+        }
+        
+        .estado-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            min-width: 80px;
+        }
+        
+        .estado-asignado {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .estado-revisado {
+            background: var(--revisado-color);
+            color: white;
+        }
+        
+        .estado-devuelto {
+            background: var(--btn-danger);
+            color: white;
+        }
+        
+        .estado-cancelado {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+        
+        .actions .btn {
+            padding: 6px 12px;
+            font-size: 12px;
+            min-width: 60px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            padding: 15px 20px;
+            background: var(--notification-success);
+            color: white;
+            border-radius: 5px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1001;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.error {
+            background: var(--notification-error);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid var(--text-secondary);
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Modal Styles - Compacto con letra pequeña */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--modal-bg);
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal-content {
+            background-color: var(--modal-content);
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 450px; /* Reducido de 600px a 450px */
+            max-height: 80vh; /* Reducido de 90vh a 80vh */
+            overflow-y: auto;
+            box-shadow: 0 10px 30px var(--shadow);
+            animation: slideIn 0.3s;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal-header {
+            background: var(--table-header);
+            color: white;
+            padding: 10px 15px; /* Reducido de 20px a 10px/15px */
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+            font-size: 16px; /* Reducido de tamaño predeterminado */
+        }
+        
+        .close {
+            color: white;
+            font-size: 22px; /* Reducido de 28px a 22px */
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .close:hover {
+            color: #f1f1f1;
+        }
+        
+        .modal-body {
+            padding: 15px; /* Reducido de 25px a 15px */
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); /* Reducido de 250px a 180px */
+            gap: 12px; /* Reducido de 20px a 12px */
+            margin-bottom: 15px; /* Reducido de 20px a 15px */
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .datetime-group {
+            display: flex;
+            gap: 8px; /* Reducido de 10px a 8px */
+        }
+        
+        .datetime-group .form-group {
+            flex: 1;
+        }
+        
+        label {
+            font-weight: 600;
+            margin-bottom: 3px; /* Reducido de 5px a 3px */
+            color: var(--text-secondary);
+            font-size: 12px; /* Reducido de 14px a 12px */
+        }
+        
+        input, select, textarea {
+            padding: 8px; /* Reducido de 12px a 8px */
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 12px; /* Reducido de 14px a 12px */
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--text-secondary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        
+        /* Estilos para campos deshabilitados */
+        input:disabled, select:disabled, textarea:disabled {
+            background-color: var(--disabled-bg);
+            color: var(--disabled-text);
+            border-color: var(--disabled-border);
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+        
+        input:disabled::placeholder, select:disabled::placeholder, textarea:disabled::placeholder {
+            color: var(--disabled-text);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 60px; /* Reducido de 80px a 60px */
+        }
+        
+        .modal-footer {
+            padding: 10px 15px; /* Reducido de 15px/25px a 10px/15px */
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px; /* Reducido de 10px a 8px */
+        }
+        
+        .info-row {
+            display: flex;
+            align-items: center;
+            gap: 8px; /* Reducido de 10px a 8px */
+            margin-bottom: 10px; /* Reducido de 15px a 10px */
+            padding: 8px; /* Reducido de 10px a 8px */
+            background: var(--input-bg);
+            border-radius: 8px;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: var(--text-secondary);
+            min-width: 100px; /* Reducido de 120px a 100px */
+            font-size: 11px; /* Reducido de tamaño predeterminado */
+        }
+        
+        .info-value {
+            flex: 1;
+            font-weight: 500;
+            font-size: 11px; /* Reducido de tamaño predeterminado */
+        }
+        
+        .estado-actual {
+            display: inline-block;
+            padding: 3px 10px; /* Reducido de 4px/12px a 3px/10px */
+            border-radius: 20px;
+            font-size: 10px; /* Reducido de 12px a 10px */
+            font-weight: 600;
+            background: var(--revisado-color);
+            color: white;
+        }
+        
+        /* Botones del modal más compactos */
+        .modal-footer .btn {
+            padding: 8px 15px; /* Reducido de tamaño predeterminado */
+            font-size: 13px; /* Reducido de tamaño predeterminado */
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .datetime-group {
+                flex-direction: column;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 5% auto;
+                max-width: 400px; /* Aún más compacto en móviles */
+            }
+            
+            table {
+                font-size: 12px;
+            }
+            
+            th, td {
+                padding: 8px 10px;
+            }
+            
+            .actions .btn {
+                padding: 4px 8px;
+                font-size: 11px;
+            }
+            
+            .header-actions {
+                flex-direction: column;
+                gap: 15px;
+                align-items: stretch;
+            }
+            
+            .filter-container {
+                padding: 10px;
+            }
+            
+            .info-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .info-label {
+                min-width: auto;
+            }
+        }
+        
+        /* Scrollbar styling */
+        .table-container::-webkit-scrollbar {
+            height: 8px;
+        }
+        
+        .table-container::-webkit-scrollbar-track {
+            background: var(--input-bg);
+            border-radius: 4px;
+        }
+        
+        .table-container::-webkit-scrollbar-thumb {
+            background: var(--text-secondary);
+            border-radius: 4px;
+        }
+        
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: var(--btn-primary);
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" id="themeToggle">🌙</button>
+    
+    <div class="container">
+        <h1>📝 Devolucion de Carpeta</h1>
+        
+        <div class="header-actions">
+            <h2>Registros</h2>
+            <a href="admin.html" class="btn">← Volver al Registro</a>
+        </div>
+        
+        <!-- Filtros -->
+        <div class="filter-container">
+            <div class="filter-group">
+                <label for="filtroNombreBC">Buscar por Nombre BC:</label>
+                <input type="text" id="filtroNombreBC" placeholder="Ingrese nombre de la BC a buscar...">
+            </div>
+            <div class="filter-group">
+                <label for="fechaInicio">Fecha Inicio:</label>
+                <input type="date" id="fechaInicio">
+            </div>
+            <div class="filter-group">
+                <label for="fechaFin">Fecha Fin:</label>
+                <input type="date" id="fechaFin">
+            </div>
+            <button class="btn btn-clear" id="limpiarFiltros">Limpiar</button>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Cargando datos...</p>
+        </div>
+        
+        <div class="table-container">
+            <table id="registrosTable">
+                <thead>
+                    <tr>
+                        <th>Nombre BC</th>
+                        <th>Asesor</th>
+                        <th>Fecha Desembolso</th>
+                        <th>Auxiliar</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="registrosBody">
+                    <!-- Los registros se cargarán aquí dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Modal de actualización -->
+    <div id="updateModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Actualizar Estado</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="info-row">
+                    <div class="info-label">Nombre BC:</div>
+                    <div class="info-value" id="infoNombreBC"></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Asesor:</div>
+                    <div class="info-value" id="infoAsesor"></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Fecha Desembolso:</div>
+                    <div class="info-value" id="infoFechaDesembolso"></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Auxiliar:</div>
+                    <div class="info-value" id="infoAuxiliar"></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Fecha Asignación:</div>
+                    <div class="info-value" id="infoFechaAsignacion"></div>
+                </div>
+                
+                <form id="updateForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="fechaDevolucion">Fecha Devolución</label>
+                            <input type="date" id="fechaDevolucion" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="horaDevolucion">Hora Devolución</label>
+                            <input type="time" id="horaDevolucion" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="numObservaciones">Número de Observaciones</label>
+                            <input type="number" id="numObservaciones" min="0" value="0">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="nuevoEstado">Estado</label>
+                            <select id="nuevoEstado" disabled>
+                                <option value="REVISADO" selected>REVISADO</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn" id="cancelBtn">Cancelar</button>
+                <button type="button" class="btn btn-success" id="saveBtn">Guardar Cambios</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="notification" class="notification"></div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore-compat.js"></script>
+    
+    <script>
+        // Configuración de Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyB6qLXlXeqUt8SGUs29Eqw_Fi8SJLs10f0",
+            authDomain: "clientes-e649c.firebaseapp.com",
+            projectId: "clientes-e649c",
+            storageBucket: "clientes-e649c.firebasestorage.app",
+            messagingSenderId: "952822567767",
+            appId: "1:952822567767:web:7d5e27eeb0f67a5516a412",
+            measurementId: "G-TZ58YR9T1K"
+        };
+
+        // Inicializar Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        
+        // Referencias a elementos del DOM
+        const registrosBody = document.getElementById('registrosBody');
+        const loading = document.getElementById('loading');
+        const notification = document.getElementById('notification');
+        const themeToggle = document.getElementById('themeToggle');
+        const filtroNombreBC = document.getElementById('filtroNombreBC');
+        const fechaInicio = document.getElementById('fechaInicio');
+        const fechaFin = document.getElementById('fechaFin');
+        const limpiarFiltrosBtn = document.getElementById('limpiarFiltros');
+        
+        // Modal elements
+        const updateModal = document.getElementById('updateModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const closeBtn = document.querySelector('.close');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const updateForm = document.getElementById('updateForm');
+        
+        // Info elements
+        const infoNombreBC = document.getElementById('infoNombreBC');
+        const infoAsesor = document.getElementById('infoAsesor');
+        const infoFechaDesembolso = document.getElementById('infoFechaDesembolso');
+        const infoAuxiliar = document.getElementById('infoAuxiliar');
+        const infoFechaAsignacion = document.getElementById('infoFechaAsignacion');
+        
+        // Form elements
+        const fechaDevolucion = document.getElementById('fechaDevolucion');
+        const horaDevolucion = document.getElementById('horaDevolucion');
+        const numObservaciones = document.getElementById('numObservaciones');
+        const nuevoEstado = document.getElementById('nuevoEstado');
+        
+        let todosLosRegistros = [];
+        let registroActual = null;
+        let isSubmitting = false;
+        
+        // Modo oscuro
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+        }
+        
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+        
+        function updateThemeIcon(theme) {
+            themeToggle.textContent = theme === 'light' ? '🌙' : '☀️';
+        }
+        
+        themeToggle.addEventListener('click', toggleTheme);
+        
+        // Mostrar notificación
+        function showNotification(message, isError = false) {
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            if (isError) {
+                notification.classList.add('error');
+            } else {
+                notification.classList.remove('error');
+            }
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Obtener fecha y hora local formateada
+        function getDateTimeLocal() {
+            const now = new Date();
+            const date = now.toISOString().split('T')[0];
+            const time = now.toTimeString().split(' ')[0].substring(0, 5);
+            return { date, time };
+        }
+        
+        // Formatear fecha
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
+            return new Date(dateString).toLocaleDateString('es-ES', options);
+        }
+        
+        // Establecer fechas por defecto (mes actual)
+        function setDefaultDates() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            
+            // Primer día del mes actual
+            const firstDay = new Date(year, month, 1);
+            const firstDayString = firstDay.toISOString().split('T')[0];
+            
+            // Último día del mes actual
+            const lastDay = new Date(year, month + 1, 0);
+            const lastDayString = lastDay.toISOString().split('T')[0];
+            
+            fechaInicio.value = firstDayString;
+            fechaFin.value = lastDayString;
+        }
+        
+        // Cargar registros desde Firestore
+        async function cargarRegistros() {
+            try {
+                loading.style.display = 'block';
+                registrosBody.innerHTML = '';
+                
+                const snapshot = await db.collection('registros').orderBy('createdAt', 'desc').get();
+                
+                if (snapshot.empty) {
+                    registrosBody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No hay registros disponibles</td></tr>';
+                    todosLosRegistros = [];
+                    return;
+                }
+                
+                // Almacenar todos los registros para filtrar
+                todosLosRegistros = [];
+                snapshot.forEach(doc => {
+                    const registro = doc.data();
+                    todosLosRegistros.push({
+                        id: doc.id,
+                        ...registro
+                    });
+                });
+                
+                // Aplicar filtros
+                aplicarFiltros();
+                
+            } catch (error) {
+                console.error("Error al cargar registros: ", error);
+                showNotification('Error al cargar los registros', true);
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+        
+        // Aplicar filtros
+        function aplicarFiltros() {
+            registrosBody.innerHTML = '';
+            
+            const textoFiltroBC = filtroNombreBC.value.toUpperCase().trim();
+            const fechaInicioValue = fechaInicio.value;
+            const fechaFinValue = fechaFin.value;
+            
+            let registrosFiltrados = todosLosRegistros;
+            
+            // Filtrar por nombre de BC
+            if (textoFiltroBC) {
+                registrosFiltrados = registrosFiltrados.filter(registro => 
+                    registro.nombreBC.toUpperCase().includes(textoFiltroBC)
+                );
+            }
+            
+            // Filtrar por rango de fechas
+            if (fechaInicioValue && fechaFinValue) {
+                const inicio = new Date(fechaInicioValue);
+                const fin = new Date(fechaFinValue);
+                fin.setHours(23, 59, 59, 999); // Incluir hasta el final del día
+                
+                registrosFiltrados = registrosFiltrados.filter(registro => {
+                    if (!registro.fechaDesembolso) return false;
+                    const fechaDesembolso = new Date(registro.fechaDesembolso);
+                    return fechaDesembolso >= inicio && fechaDesembolso <= fin;
+                });
+            }
+            
+            if (registrosFiltrados.length === 0) {
+                registrosBody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No se encontraron registros con los filtros seleccionados</td></tr>';
+                return;
+            }
+            
+            // Ordenar registros: ASIGNADO primero, luego REVISADO
+            registrosFiltrados.sort((a, b) => {
+                // Primero por estado: ASIGNADO (1) antes que REVISADO (2)
+                const estadoOrder = { 'ASIGNADO': 1, 'REVISADO': 2 };
+                const estadoA = estadoOrder[a.estado] || 3; // Otros estados van al final
+                const estadoB = estadoOrder[b.estado] || 3;
+                
+                if (estadoA !== estadoB) {
+                    return estadoA - estadoB;
+                }
+                
+                // Si mismo estado, ordenar por fecha de desembolso (más reciente primero)
+                if (a.fechaDesembolso && b.fechaDesembolso) {
+                    return new Date(b.fechaDesembolso) - new Date(a.fechaDesembolso);
+                }
+                
+                return 0;
+            });
+            
+            // Mostrar registros filtrados y ordenados
+            registrosFiltrados.forEach(registro => {
+                const row = document.createElement('tr');
+                
+                // Si el estado es REVISADO, no permitir abrir modal
+                if (registro.estado === 'REVISADO') {
+                    row.onclick = () => {
+                        showNotification('La banca ya está revisada');
+                    };
+                    
+                    row.innerHTML = `
+                        <td>${registro.nombreBC}</td>
+                        <td>${registro.asesor}</td>
+                        <td>${formatDate(registro.fechaDesembolso)}</td>
+                        <td>${registro.auxiliar || '-'}</td>
+                        <td><span class="estado-badge estado-${registro.estado.toLowerCase()}">${registro.estado}</span></td>
+                        <td class="actions">
+                            <button class="btn" disabled>Revisado</button>
+                        </td>
+                    `;
+                } else {
+                    row.onclick = () => abrirModalActualizar(registro);
+                    
+                    row.innerHTML = `
+                        <td>${registro.nombreBC}</td>
+                        <td>${registro.asesor}</td>
+                        <td>${formatDate(registro.fechaDesembolso)}</td>
+                        <td>${registro.auxiliar || '-'}</td>
+                        <td><span class="estado-badge estado-${registro.estado.toLowerCase()}">${registro.estado}</span></td>
+                        <td class="actions">
+                            <button class="btn btn-warning" onclick="event.stopPropagation(); abrirModalActualizar(todosLosRegistros.find(r => r.id === '${registro.id}'))">Actualizar</button>
+                        </td>
+                    `;
+                }
+                
+                registrosBody.appendChild(row);
+            });
+        }
+        
+        // Abrir modal de actualización
+        function abrirModalActualizar(registro) {
+            // Verificar si el estado ya es REVISADO
+            if (registro.estado === 'REVISADO') {
+                showNotification('La banca ya está revisada');
+                return;
+            }
+            
+            registroActual = registro;
+            
+            // Llenar información del registro
+            infoNombreBC.textContent = registro.nombreBC;
+            infoAsesor.textContent = registro.asesor;
+            infoFechaDesembolso.textContent = formatDate(registro.fechaDesembolso);
+            infoAuxiliar.textContent = registro.auxiliar || '-';
+            infoFechaAsignacion.textContent = formatDate(registro.fechaAsignacion);
+            
+            // Obtener fecha y hora local actual
+            const { date, time } = getDateTimeLocal();
+            
+            // Establecer valores por defecto
+            fechaDevolucion.value = date;
+            horaDevolucion.value = time;
+            numObservaciones.value = registro.numObservaciones || 0;
+            nuevoEstado.value = 'REVISADO';
+            
+            // Abrir modal
+            modalTitle.textContent = `Actualizar Estado - ${registro.nombreBC}`;
+            updateModal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+        
+        // Cerrar modal
+        function closeModal() {
+            updateModal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+            registroActual = null;
+            isSubmitting = false;
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Guardar Cambios';
+        }
+        
+        // Guardar cambios
+        async function guardarCambios() {
+            if (isSubmitting) return;
+            
+            // Validar formulario
+            if (!fechaDevolucion.value || !horaDevolucion.value) {
+                showNotification('Por favor complete todos los campos requeridos', true);
+                return;
+            }
+            
+            isSubmitting = true;
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Guardando...';
+            
+            try {
+                const actualizacion = {
+                    fechaDevolucion: fechaDevolucion.value,
+                    horaDevolucion: horaDevolucion.value,
+                    numObservaciones: parseInt(numObservaciones.value) || 0,
+                    estado: nuevoEstado.value,
+                    updatedAt: new Date()
+                };
+                
+                await db.collection('registros').doc(registroActual.id).update(actualizacion);
+                
+                showNotification('Registro actualizado correctamente');
+                closeModal();
+                cargarRegistros();
+                
+            } catch (error) {
+                console.error("Error al guardar cambios: ", error);
+                showNotification('Error al guardar los cambios', true);
+                isSubmitting = false;
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Guardar Cambios';
+            }
+        }
+        
+        // Event listeners
+        filtroNombreBC.addEventListener('input', aplicarFiltros);
+        fechaInicio.addEventListener('change', aplicarFiltros);
+        fechaFin.addEventListener('change', aplicarFiltros);
+        
+        limpiarFiltrosBtn.addEventListener('click', () => {
+            filtroNombreBC.value = '';
+            setDefaultDates(); // Restablecer fechas al mes actual
+            aplicarFiltros();
+        });
+        
+        closeBtn.addEventListener('click', closeModal);
+        cancelBtn.addEventListener('click', closeModal);
+        
+        // Cerrar modal al hacer clic fuera
+        window.addEventListener('click', (event) => {
+            if (event.target === updateModal) {
+                closeModal();
+            }
+        });
+        
+        saveBtn.addEventListener('click', guardarCambios);
+        
+        // Inicializar aplicación
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            setDefaultDates(); // Establecer fechas por defecto al mes actual
+            cargarRegistros();
+        });
+    </script>
+</body>
+</html>

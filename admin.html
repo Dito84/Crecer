@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard Especializado</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #a0a0a0 0%, #d3d3d3 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .container {
+      max-width: 800px;
+      width: 100%;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+    header {
+      background: #2c3e50;
+      color: white;
+      text-align: center;
+      padding: 30px 20px;
+    }
+    header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    header p {
+      font-size: 16px;
+      opacity: 0.9;
+      margin-bottom: 10px;
+    }
+    .last-update {
+      font-size: 14px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 6px 16px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-top: 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      padding: 30px;
+    }
+    .card {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 25px;
+      text-align: center;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      border-color: #a0a0a0;
+    }
+    .card h3 {
+      font-size: 20px;
+      color: #2c3e50;
+      margin-bottom: 12px;
+    }
+    .card p {
+      color: #666;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      color: #a0a0a0;
+    }
+    @media (max-width: 600px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      header h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🚀 Dashboard Especializado</h1>
+      <p>Herramientas seleccionadas</p>
+    </header>
+    <div class="grid">
+          <!-- 1. Actualizar Git -->
+      <div class="card" onclick="window.open('asignaciones.html', '_blank')">
+        <div class="icon">🖌️📂</div>
+        <h3>Asignacion de Carpeta</h3>
+        <p>Registro y Edicion de Asignaciones</p>
+      </div>
+            <!-- 1. Actualizar Git -->
+      <div class="card" onclick="window.open('devolucion.html', '_blank')">
+        <div class="icon">📤💾</div>
+        <h3>Registro Devolucion</h3>
+        <p>Registrar Revision de Carpeta</p>
+      </div>
+      <!-- 1. Actualizar Git -->
+      <div class="card" onclick="window.open('Recibo.html', '_blank')">
+        <div class="icon">📝</div>
+        <h3>Recibos</h3>
+        <p>Registro de Recibos</p>
+      </div>
+            <!-- 1. Actualizar Git -->
+      <div class="card" onclick="window.open('Rechazado.html', '_blank')">
+        <div class="icon">💼</div>
+        <h3>Reg Rechazado</h3>
+        <p>Registar clientes rechazados</p>
+      </div>
+            <!-- 1. Actualizar Git -->
+      <div class="card" onclick="window.open('ActualizarGit.html', '_blank')">
+        <div class="icon">🔄</div>
+        <h3>Actualizar Git</h3>
+        <p>Herramienta para actualizar repositorios Git</p>
+      </div>
+      <!-- 2. SAI -->
+      <div class="card" onclick="window.open('sai.html', '_blank')">
+        <div class="icon">📊</div>
+        <h3>SAI</h3>
+        <p>Sistema de Administración Integral</p>
+      </div>
+      
+      <!-- 3. Convertir Excel a CSV -->
+      <div class="card" onclick="window.open('convertir-excel.html', '_blank')">
+        <div class="icon">📁</div>
+        <h3>Convertir Excel a CSV</h3>
+        <p>Convierte archivos Excel a formato CSV</p>
+      </div>
+    </div>
+  </div>
+
+  </script>
+</body>
+</html>
+

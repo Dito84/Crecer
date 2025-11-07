@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gestión BC</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f7f7f7;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .container {
+      max-width: 1200px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    /* Tabla ajustada */
+    table {
+      width: 100%;
+      table-layout: auto;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    table, th, td {
+      border: 1px solid #ccc;
+    }
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      white-space: normal;
+      overflow: hidden;
+      vertical-align: top;
+    }
+    th {
+      background-color: #f0f0f0;
+    }
+
+    /* Celdas combinadas - centradas y con líneas completas */
+    .fechas-combinadas div,
+    .datos-combinados div {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.3;
+      display: block;
+    }
+    .fechas-combinadas, .datos-combinados {
+      text-align: center;
+      padding: 4px 6px 4px 4px;
+      vertical-align: top !important;
+    }
+
+    .btn {
+      padding: 8px 12px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background-color: #0056b3;
+    }
+    .btn-print {
+      background-color: #28a745;
+    }
+    .btn-clear {
+      background-color: #ffc107;
+      margin-left: 10px;
+    }
+    .btn-print:hover {
+      background-color: #218838;
+    }
+    .btn-clear:hover {
+      background-color: #e0a800;
+    }
+
+    .btn-eliminar {
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-eliminar:hover {
+      background-color: #c82333;
+    }
+
+    .no-print {
+      margin-bottom: 15px;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+    }
+    .modal-content {
+      background-color: white;
+      margin: 10% auto;
+      padding: 20px;
+      border-radius: 8px;
+      width: 80%;
+      max-width: 800px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .close {
+      font-size: 24px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .search-box {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    .result-item {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+    }
+    .result-item:hover {
+      background-color: #f0f0f0;
+    }
+
+    /* IMPRESIÓN - CON ESPACIO A LA DERECHA EN ÚLTIMAS COLUMNAS */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      .print-area, .print-area * {
+        visibility: visible;
+      }
+      .print-area {
+        position: absolute;
+        left: 5px;
+        top: 5px;
+        width: auto;
+        padding: 0;
+        margin: 0;
+        font-family: "Times New Roman", serif !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      table {
+        width: auto !important;
+        table-layout: auto !important;
+        border-collapse: collapse;
+        margin: 0;
+        border: 1px solid black;
+      }
+      thead {
+        display: none !important;
+      }
+      th, td {
+        border: 1px solid black;
+        padding: 2px 6px;
+        line-height: 1.2;
+        font-family: "Times New Roman", serif !important;
+        font-size: var(--tamaño-fuente-imprimir, 24px) !important;
+        font-weight: var(--fuente-negrita, normal) !important;
+        white-space: normal;
+        vertical-align: top !important;
+      }
+      /* Celdas combinadas con MÁS ESPACIO A LA DERECHA */
+      .fechas-combinadas, .datos-combinados {
+        vertical-align: top !important;
+        text-align: center !important;
+        font-size: 10px !important;
+        line-height: 1.3 !important;
+        padding: 2px 8px 2px 4px !important;
+      }
+      .fechas-combinadas div, .datos-combinados div {
+        margin: 0 !important;
+        font-size: inherit !important;
+        line-height: 1.3 !important;
+        display: block !important;
+      }
+      .celda-codigo, .celda-nombre, .celda-nroop {
+        font-size: var(--tamaño-fuente-imprimir, 24px) !important;
+        font-weight: var(--fuente-negrita, normal) !important;
+        line-height: 1.2 !important;
+        padding: 2px 6px !important;
+        vertical-align: top !important;
+      }
+      @page {
+        margin: 0.5cm;
+        size: landscape;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>📋 Rotulo Banca Comunal</h1>
+
+  <div class="no-print">
+    <button id="abrirModal" class="btn">Buscar Cliente</button>
+    <button id="imprimirBtn" class="btn btn-print">🖨️ Imprimir / Guardar como PDF</button>
+    <button id="borrarTodoBtn" class="btn btn-clear">🗑️ Borrar todo</button>
+    <div style="margin-top: 10px;">
+      <label for="tamanoFuente">Tamaño de fuente en impresión (Código, Nro.Op, Nombre): </label>
+      <input type="number" id="tamanoFuente" min="8" max="36" value="24" style="padding: 5px; width: 60px;">
+    </div>
+    <div style="margin-top: 10px;">
+      <label>
+        <input type="checkbox" id="negritaImpresion"> Usar negrita en impresión
+      </label>
+    </div>
+  </div>
+
+  <div class="print-area">
+    <table id="tablaClientes">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Nombre</th>
+          <th>Nro.Op.</th>
+          <th>Fechas<br><small>(Aper/C.)</small></th>
+          <th>Datos<br><small>(C/Ace)</small></th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Filas dinámicas -->
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal de búsqueda -->
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>🔍 Buscar Cliente</h2>
+      <span class="close">&times;</span>
+    </div>
+    <input type="text" id="buscador" class="search-box" placeholder="Buscar por nombre o número de operación..." />
+    <div id="resultados"></div>
+  </div>
+</div>
+
+<script>
+  // Variables
+  const modal = document.getElementById("modal");
+  const abrirModalBtn = document.getElementById("abrirModal");
+  const cerrarModalBtn = document.querySelector(".close");
+  const buscador = document.getElementById("buscador");
+  const resultadosDiv = document.getElementById("resultados");
+  const tablaBody = document.querySelector("#tablaClientes tbody");
+  const imprimirBtn = document.getElementById("imprimirBtn");
+  const borrarTodoBtn = document.getElementById("borrarTodoBtn");
+  const tamanoFuenteInput = document.getElementById("tamanoFuente");
+  const negritaCheckbox = document.getElementById("negritaImpresion");
+
+  let clientes = [];
+
+  // Función para parsear CSV manualmente (maneja comillas)
+  function parseCSV(text) {
+    const lines = text.trim().split('\n');
+    const headers = lines[0].split(',').map(h => h.trim().replace(/^"(.*)"$/, '$1'));
+    const data = [];
+
+    for (let i = 1; i < lines.length; i++) {
+      const row = lines[i].trim();
+      if (!row) continue;
+
+      const values = [];
+      let inQuotes = false;
+      let currentValue = '';
+      for (let char of row) {
+        if (char === '"' && !inQuotes) {
+          inQuotes = true;
+        } else if (char === '"' && inQuotes) {
+          inQuotes = false;
+        } else if (char === ',' && !inQuotes) {
+          values.push(currentValue.trim());
+          currentValue = '';
+        } else {
+          currentValue += char;
+        }
+      }
+      values.push(currentValue.trim());
+
+      const obj = {};
+      headers.forEach((header, idx) => {
+        obj[header.toLowerCase()] = values[idx] ? values[idx].replace(/^"(.*)"$/, '$1') : '';
+      });
+      data.push(obj);
+    }
+    return data;
+  }
+
+  // Función mejorada para parsear fechas en formato local (dd/mm/aaaa)
+  function parseLocalDate(dateStr) {
+    if (!dateStr) return null;
+    
+    // Eliminar espacios en blanco
+    dateStr = dateStr.trim();
+    
+    // Intentar formato dd/mm/aaaa
+    const parts = dateStr.split('/');
+    if (parts.length === 3) {
+      const day = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10) - 1; // Meses en JS son 0-11
+      const year = parseInt(parts[2], 10);
+      
+      // Crear fecha en UTC para evitar problemas de huso horario
+      const date = new Date(Date.UTC(year, month, day));
+      
+      // Validar que la fecha sea válida
+      if (
+        !isNaN(date.getTime()) && 
+        date.getUTCDate() === day && 
+        date.getUTCMonth() === month && 
+        date.getUTCFullYear() === year
+      ) {
+        return date;
+      }
+    }
+    
+    // Si no coincide con el formato esperado, intentar con Date.parse como fallback
+    const parsed = Date.parse(dateStr);
+    return isNaN(parsed) ? null : new Date(parsed);
+  }
+
+  // Función mejorada para formatear fechas
+  function formatDate(value) {
+    if (!value) return "";
+    
+    // Si es número (Excel serial date)
+    if (!isNaN(value) && parseFloat(value) > 1 && value < 300000) {
+      // Convertir fecha de Excel a JavaScript usando UTC
+      const excelDate = parseFloat(value);
+      const javascriptDate = new Date(Math.round((excelDate - 25569) * 86400 * 1000));
+      
+      // Formatear usando componentes UTC para evitar desfase
+      const day = String(javascriptDate.getUTCDate()).padStart(2, '0');
+      const month = String(javascriptDate.getUTCMonth() + 1).padStart(2, '0');
+      const year = javascriptDate.getUTCFullYear();
+      return `${day}/${month}/${year}`;
+    }
+    
+    // Si es texto, usar el parser local
+    const date = parseLocalDate(value);
+    if (date) {
+      // Formatear usando componentes UTC para evitar desfase
+      const day = String(date.getUTCDate()).padStart(2, '0');
+      const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+      const year = date.getUTCFullYear();
+      return `${day}/${month}/${year}`;
+    }
+    
+    return value; // Devuelve como está si no se puede formatear
+  }
+
+  // Cargar datos desde la URL
+  async function cargarClientes() {
+    try {
+      const respuesta = await fetch('https://raw.githubusercontent.com/Dito84/QQWWBC/main/BC');
+      if (!respuesta.ok) throw new Error("No se pudo cargar el archivo");
+      const texto = await respuesta.text();
+      clientes = parseCSV(texto);
+    } catch (error) {
+      console.error("Error al cargar los datos:", error);
+      alert("No se pudieron cargar los clientes. Verifica la conexión o la URL.");
+    }
+  }
+
+  // Búsqueda de clientes (por nombre o nrooperacion)
+  function buscarClientes() {
+    const termino = buscador.value.toLowerCase().trim();
+    if (!termino) {
+      resultadosDiv.innerHTML = "<p>Escribe para buscar...</p>";
+      return;
+    }
+
+    const filtrados = clientes.filter(c =>
+      c.nombre?.toLowerCase().includes(termino) ||
+      c.nrooperacion?.toLowerCase().includes(termino)
+    );
+
+    resultadosDiv.innerHTML = filtrados.length > 0
+      ? filtrados.map(c => `
+          <div class="result-item" 
+               data-codigo="${escapeHtml(c.codigo || '')}"
+               data-nombre="${escapeHtml(c.nombre || '')}"
+               data-nrooperacion="${escapeHtml(c.nrooperacion || '')}"
+               data-nciclo="${escapeHtml(c.nciclo || '')}"
+               data-apertura="${escapeHtml(c.apertura || '')}"
+               data-cierre="${escapeHtml(c.cierre || '')}"
+               data-casesor="${escapeHtml(c.casesor || '')}">
+            <strong>${escapeHtml(c.nrooperacion || 'Sin Op.')}</strong> - ${escapeHtml(c.nombre)}
+          </div>
+        `).join('')
+      : "<p>No se encontraron resultados.</p>";
+
+    document.querySelectorAll('.result-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const codigo = item.getAttribute('data-codigo');
+        const nombre = item.getAttribute('data-nombre');
+        const nrooperacion = item.getAttribute('data-nrooperacion');
+        const nciclo = item.getAttribute('data-nciclo');
+        const apertura = item.getAttribute('data-apertura');
+        const cierre = item.getAttribute('data-cierre');
+        const casesor = item.getAttribute('data-casesor');
+
+        agregarClienteATabla(codigo, nombre, nrooperacion, nciclo, apertura, cierre, casesor);
+        modal.style.display = "none";
+        buscador.value = '';
+        resultadosDiv.innerHTML = '';
+      });
+    });
+  }
+
+  // Evitar XSS
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  // Agregar cliente a la tabla
+  function agregarClienteATabla(codigo, nombre, nrooperacion, nciclo, apertura, cierre, casesor) {
+    const existe = Array.from(tablaBody.querySelectorAll('td:nth-child(1)')).some(td => td.textContent === codigo);
+    if (existe) {
+      alert(`El cliente con código ${codigo} ya está en la tabla.`);
+      return;
+    }
+
+    const fila = document.createElement('tr');
+    fila.innerHTML = `
+      <td class="celda-codigo">${codigo}</td>
+      <td class="celda-nombre">${nombre}</td>
+      <td class="celda-nroop">${nrooperacion}</td>
+      <td class="fechas-combinadas">
+        <div><strong>A.:</strong> ${formatDate(apertura)}</div>
+        <div><strong>C.:</strong> ${formatDate(cierre)}</div>
+      </td>
+      <td class="datos-combinados">
+        <div><strong>Ciclo:</strong> ${nciclo || '—'}</div>
+        <div><strong>Ace:</strong> ${casesor || '—'}</div>
+      </td>
+      <td class="no-print" style="text-align: center;">
+        <button class="btn-eliminar">🗑️</button>
+      </td>
+    `;
+    tablaBody.appendChild(fila);
+
+    // Asignar evento al botón de eliminar
+    fila.querySelector('.btn-eliminar').addEventListener('click', () => {
+      if (confirm("¿Estás seguro de eliminar esta fila?")) {
+        fila.remove();
+      }
+    });
+  }
+
+  // Cargar configuración guardada
+  function cargarConfiguracion() {
+    const tamañoGuardado = localStorage.getItem('tamanoFuenteImpresion');
+    const negritaGuardada = localStorage.getItem('negritaImpresion') === 'true';
+
+    if (tamañoGuardado) {
+      tamanoFuenteInput.value = tamañoGuardado;
+    }
+    negritaCheckbox.checked = negritaGuardada;
+
+    // Aplicar configuración
+    document.documentElement.style.setProperty('--tamaño-fuente-imprimir', `${tamanoFuenteInput.value}px`);
+    document.documentElement.style.setProperty('--fuente-negrita', negritaGuardada ? 'bold' : 'normal');
+  }
+
+  // Guardar configuración
+  function guardarConfiguracion() {
+    localStorage.setItem('tamanoFuenteImpresion', tamanoFuenteInput.value);
+    localStorage.setItem('negritaImpresion', negritaCheckbox.checked);
+  }
+
+  // Actualizar tamaño de fuente
+  tamanoFuenteInput.addEventListener('change', () => {
+    const size = `${tamanoFuenteInput.value}px`;
+    document.documentElement.style.setProperty('--tamaño-fuente-imprimir', size);
+    guardarConfiguracion();
+  });
+
+  // Actualizar negrita
+  negritaCheckbox.addEventListener('change', () => {
+    const weight = negritaCheckbox.checked ? 'bold' : 'normal';
+    document.documentElement.style.setProperty('--fuente-negrita', weight);
+    guardarConfiguracion();
+  });
+
+  // Aplicar tamaño inicial y negrita
+  cargarConfiguracion();
+
+  // Imprimir tabla
+  imprimirBtn.addEventListener('click', () => {
+    if (tablaBody.children.length === 0) {
+      alert("No hay clientes para imprimir.");
+      return;
+    }
+    window.print();
+  });
+
+  // Borrar toda la tabla
+  borrarTodoBtn.addEventListener('click', () => {
+    if (tablaBody.children.length === 0) {
+      alert("No hay clientes para borrar.");
+      return;
+    }
+    if (confirm("¿Estás seguro de borrar todos los clientes?")) {
+      tablaBody.innerHTML = '';
+    }
+  });
+
+  // Eventos del modal
+  abrirModalBtn.addEventListener('click', () => {
+    modal.style.display = "block";
+    buscador.focus();
+  });
+
+  cerrarModalBtn.addEventListener('click', () => {
+    modal.style.display = "none";
+    buscador.value = '';
+    resultadosDiv.innerHTML = '';
+  });
+
+  buscador.addEventListener('input', buscarClientes);
+
+  window.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      modal.style.display = "none";
+      buscador.value = '';
+      resultadosDiv.innerHTML = '';
+    }
+  });
+
+  // Cargar clientes al inicio
+  cargarClientes();
+</script>
+
+</body>
+</html>

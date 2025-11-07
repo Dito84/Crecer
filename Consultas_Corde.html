@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Panel de Consultas</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --primary-hover: #2980b9;
+            --dark-bg: #1a1a2e;
+            --card-bg: #16213e;
+            --text-primary: #f5f5f5;
+            --text-secondary: #b8bec5;
+            --accent: #e94560;
+            --success: #2ecc71;
+            --error: #e74c3c;
+            --warning: #f39c12;
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            -webkit-text-size-adjust: none;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Header */
+        .header {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 20px;
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .user-info {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-info strong {
+            color: var(--primary-color);
+        }
+        
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .actions button {
+            font-size: 14px;
+            padding: 10px 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        /* Filtros */
+        .filter-section {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            animation: fadeIn 0.6s ease-in-out;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .filter-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-col {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .filter-group label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+        
+        .filter-group input, .filter-group select {
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            font-size: 14px;
+            background-color: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .filter-group input:focus, .filter-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        /* Estilos para el desplegable del filtro */
+        .filter-group select {
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f5f5f5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
+            padding-right: 40px;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+        }
+        
+        .filter-group select option {
+            background-color: var(--card-bg);
+            color: var(--text-primary);
+        }
+        
+        .filter-info {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-style: italic;
+            margin-top: 10px;
+        }
+        
+        /* Notificación */
+        .notification {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            display: none;
+            animation: slideIn 0.4s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .notification.success {
+            background-color: rgba(46, 204, 113, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            border-left: 4px solid var(--success);
+        }
+        
+        .notification.error {
+            background-color: rgba(231, 76, 60, 0.15);
+            color: var(--error);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+            border-left: 4px solid var(--error);
+        }
+        
+        /* Carga */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid var(--primary-color);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Tabla */
+        #tableContainer {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            animation: fadeIn 0.7s ease-in-out;
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        th {
+            background-color: rgba(52, 152, 219, 0.15);
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text-primary);
+            position: sticky;
+            top: 0;
+        }
+        
+        tr:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            transition: background-color 0.3s ease;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: nowrap;
+        }
+        
+        .copy-btn {
+            padding: 6px 10px;
+            font-size: 12px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            color: white;
+        }
+        
+        .copy-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(155, 89, 182, 0.3);
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+        
+        /* Botones */
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .refresh-btn { 
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover)); 
+            color: white; 
+        }
+        .refresh-btn:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .clear-filter-btn { 
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d); 
+            color: white; 
+        }
+        .clear-filter-btn:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(149, 165, 166, 0.4);
+        }
+        
+        /* Títulos */
+        h1, h2 {
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        h1:after, h2:after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent));
+            border-radius: 3px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                padding: 15px;
+            }
+            .actions {
+                justify-content: center;
+            }
+            .filter-row {
+                flex-direction: column;
+            }
+            .filter-col {
+                min-width: 100%;
+            }
+            table {
+                font-size: 12px;
+            }
+            th, td {
+                padding: 8px 10px;
+            }
+            .action-buttons {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Panel de Consultas</h1>
+        <div class="header">
+            <div class="actions">
+                <button class="refresh-btn" onclick="loadData()">Actualizar</button>
+            </div>
+        </div>
+        <div class="filter-section">
+            <div class="filter-group">
+                <div class="filter-row">
+                    <div class="filter-col">
+                        <label for="asesorFilter">Filtrar por Asesor:</label>
+                        <select id="asesorFilter" onchange="onAsesorChange()">
+                            <option value="">Todos los asesores</option>
+                        </select>
+                    </div>
+                    <div class="filter-col">
+                        <label for="grupoFilter">Filtrar por Grupo:</label>
+                        <select id="grupoFilter" onchange="filterData()">
+                            <option value="">Todos los grupos</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="filter-row" style="margin-top: 15px;">
+                    <div class="filter-col">
+                        <label for="nombreFilter">Filtrar por Nombre:</label>
+                        <input type="text" id="nombreFilter" placeholder="Ingrese nombre para filtrar" oninput="filterData()">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <button class="clear-filter-btn" onclick="clearFilters()">Limpiar Filtros</button>
+                </div>
+                <div class="filter-info" id="filterInfo">
+                    Mostrando todos los registros
+                </div>
+            </div>
+        </div>
+        <div id="notification" class="notification"></div>
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Cargando datos...</p>
+        </div>
+        <div id="tableContainer">
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Comentario</th>
+                        <th>Latitud</th>
+                        <th>Longitud</th>
+                        <th>Tipo de Dirección</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Datos dinámicos -->
+                </tbody>
+            </table>
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <p>No se encontraron registros con los filtros seleccionados.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
+    
+    <script>
+        // Configuración Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyB6qLXlXeqUt8SGUs29Eqw_Fi8SJLs10f0",
+            authDomain: "clientes-e649c.firebaseapp.com",
+            projectId: "clientes-e649c",
+            storageBucket: "clientes-e649c.firebasestorage.app",
+            messagingSenderId: "952822567767",
+            appId: "1:952822567767:web:7d5e27eeb0f67a5516a412",
+            measurementId: "G-TZ58YR9T1K"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        
+        // Variables
+        let clientesData = [];
+        let filteredData = [];
+        let asesores = new Set();
+        let grupos = new Set();
+        let asesorGrupos = {}; // Almacenar grupos por asesor
+        
+        // Función auxiliar para obtener elementos de forma segura
+        function getElement(id) {
+            const element = document.getElementById(id);
+            if (!element) {
+                console.error(`Elemento con ID '${id}' no encontrado en el DOM`);
+                return null;
+            }
+            return element;
+        }
+        
+        // Función auxiliar para mostrar notificaciones de forma segura
+        function showNotification(msg, type) {
+            const n = getElement('notification');
+            if (!n) {
+                console.error("No se pudo mostrar la notificación: elemento 'notification' no encontrado");
+                alert(msg); // Usar alert como fallback
+                return;
+            }
+            n.textContent = msg;
+            n.className = `notification ${type}`;
+            n.style.display = "block";
+            setTimeout(() => {
+                if (n) n.style.display = "none";
+            }, 5000);
+        }
+        
+        // Cargar asesores y grupos disponibles
+        function loadFilters() {
+            const asesorSelect = getElement('asesorFilter');
+            const grupoSelect = getElement('grupoFilter');
+            
+            if (!asesorSelect || !grupoSelect) return;
+            
+            // Guardar los valores actuales seleccionados
+            const currentAsesor = asesorSelect.value;
+            const currentGrupo = grupoSelect.value;
+            
+            // Limpiar los selects excepto la primera opción
+            while (asesorSelect.options.length > 1) {
+                asesorSelect.remove(1);
+            }
+            
+            // Obtener asesores y grupos únicos de Firebase
+            db.collection("clientes")
+                .get()
+                .then(snapshot => {
+                    asesores.clear();
+                    grupos.clear();
+                    asesorGrupos = {}; // Reiniciar el objeto
+                    
+                    snapshot.forEach(doc => {
+                        const d = doc.data();
+                        const asesor = d.asesor;
+                        const grupo = d.grupo;
+                        
+                        if (asesor) {
+                            const asesorUpper = asesor.toUpperCase();
+                            asesores.add(asesorUpper);
+                            
+                            // Inicializar el array de grupos para este asesor si no existe
+                            if (!asesorGrupos[asesorUpper]) {
+                                asesorGrupos[asesorUpper] = new Set();
+                            }
+                            
+                            // Agregar el grupo al asesor correspondiente
+                            if (grupo) {
+                                const grupoUpper = grupo.toUpperCase();
+                                asesorGrupos[asesorUpper].add(grupoUpper);
+                                grupos.add(grupoUpper);
+                            }
+                        }
+                    });
+                    
+                    // Convertir a arrays y ordenar
+                    const asesoresArray = Array.from(asesores).sort();
+                    const gruposArray = Array.from(grupos).sort();
+                    
+                    // Agregar opciones al select de asesores
+                    asesoresArray.forEach(asesor => {
+                        const option = document.createElement('option');
+                        option.value = asesor;
+                        option.textContent = asesor;
+                        asesorSelect.appendChild(option);
+                    });
+                    
+                    // Restaurar el valor seleccionado si existe
+                    if (currentAsesor && asesoresArray.includes(currentAsesor)) {
+                        asesorSelect.value = currentAsesor;
+                        // Actualizar los grupos del asesor seleccionado
+                        updateGrupoOptions(currentAsesor);
+                        // Restaurar el grupo seleccionado si existe
+                        if (currentGrupo && asesorGrupos[currentAsesor] && asesorGrupos[currentAsesor].has(currentGrupo)) {
+                            grupoSelect.value = currentGrupo;
+                        }
+                    } else {
+                        // Si no hay asesor seleccionado, mostrar todos los grupos
+                        updateGrupoOptions('');
+                    }
+                    
+                    // Aplicar filtros si hay valores seleccionados
+                    if (currentAsesor || currentGrupo) {
+                        filterData();
+                    }
+                })
+                .catch(error => {
+                    console.error("Error al cargar filtros:", error);
+                    showNotification("Error al cargar filtros: " + getErrorMessage(error), "error");
+                });
+        }
+        
+        // Actualizar opciones de grupo según el asesor seleccionado
+        function updateGrupoOptions(asesor) {
+            const grupoSelect = getElement('grupoFilter');
+            if (!grupoSelect) return;
+            
+            // Guardar el valor actual seleccionado
+            const currentGrupo = grupoSelect.value;
+            
+            // Limpiar el select excepto la primera opción
+            while (grupoSelect.options.length > 1) {
+                grupoSelect.remove(1);
+            }
+            
+            if (asesor && asesorGrupos[asesor]) {
+                // Convertir el Set a array y ordenar
+                const gruposArray = Array.from(asesorGrupos[asesor]).sort();
+                
+                // Agregar opciones al select de grupos
+                gruposArray.forEach(grupo => {
+                    const option = document.createElement('option');
+                    option.value = grupo;
+                    option.textContent = grupo;
+                    grupoSelect.appendChild(option);
+                });
+                
+                // Restaurar el valor seleccionado si existe
+                if (currentGrupo && gruposArray.includes(currentGrupo)) {
+                    grupoSelect.value = currentGrupo;
+                }
+            } else {
+                // Si no hay asesor seleccionado, mostrar todos los grupos
+                const gruposArray = Array.from(grupos).sort();
+                gruposArray.forEach(grupo => {
+                    const option = document.createElement('option');
+                    option.value = grupo;
+                    option.textContent = grupo;
+                    grupoSelect.appendChild(option);
+                });
+                
+                // Restaurar el valor seleccionado si existe
+                if (currentGrupo && gruposArray.includes(currentGrupo)) {
+                    grupoSelect.value = currentGrupo;
+                }
+            }
+        }
+        
+        // Manejar cambio en el selector de asesor
+        function onAsesorChange() {
+            const asesorFilter = getElement('asesorFilter');
+            if (!asesorFilter) return;
+            
+            const selectedAsesor = asesorFilter.value;
+            
+            // Actualizar las opciones de grupo según el asesor seleccionado
+            updateGrupoOptions(selectedAsesor);
+            
+            // Aplicar el filtro
+            filterData();
+        }
+        
+        // Cargar datos
+        function loadData() {
+            const loading = getElement('loading');
+            const container = getElement('tableContainer');
+            const emptyState = getElement('emptyState');
+            
+            if (!loading || !container || !emptyState) {
+                showNotification("Error: No se pudieron encontrar elementos necesarios en la página", "error");
+                return;
+            }
+            
+            loading.style.display = "block";
+            container.style.display = "none";
+            
+            db.collection("clientes").get().then(snapshot => {
+                clientesData = [];
+                snapshot.forEach(doc => {
+                    const d = doc.data();
+                    clientesData.push({
+                        id: doc.id,
+                        nombre: d.nombre,
+                        comentario: d.comentario,
+                        latitud: parseFloat(d.latitud) || 0.0,
+                        longitud: parseFloat(d.longitud) || 0.0,
+                        grupo: d.grupo,
+                        asesor: d.asesor,
+                        tipoDireccion: d.tipoDireccion || 'SIN TIPO',
+                        fechaRegistro: d.fechaRegistro ? d.fechaRegistro.toDate().toLocaleString() : ''
+                    });
+                });
+                
+                // Ordenar datos por nombre de forma ascendente
+                clientesData.sort((a, b) => {
+                    return a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' });
+                });
+                
+                filteredData = clientesData;
+                renderTable(filteredData);
+                updateFilterInfo();
+                loadFilters(); // Cargar los filtros después de cargar los datos
+            }).catch(error => {
+                console.error("Error al cargar desde Firebase:", error);
+                showNotification("Error al cargar datos: " + getErrorMessage(error), "error");
+                emptyState.style.display = "block";
+            }).finally(() => {
+                loading.style.display = "none";
+                container.style.display = "block";
+            });
+        }
+        
+        // Renderizar tabla
+        function renderTable(data) {
+            const tbody = document.querySelector('#dataTable tbody');
+            const emptyState = getElement('emptyState');
+            
+            if (!tbody || !emptyState) {
+                showNotification("Error: No se pudo encontrar la tabla o el estado vacío", "error");
+                return;
+            }
+            
+            tbody.innerHTML = '';
+            
+            if (data.length === 0) {
+                emptyState.style.display = "block";
+                return;
+            }
+            
+            emptyState.style.display = "none";
+            
+            data.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${r.nombre}</td>
+                    <td>${r.comentario}</td>
+                    <td>${r.latitud.toFixed(6)}</td>
+                    <td>${r.longitud.toFixed(6)}</td>
+                    <td>${r.tipoDireccion}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="copy-btn" onclick="copyCoordinates('${r.latitud}', '${r.longitud}')">Copiar Coordenadas</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+        
+        // Copiar coordenadas al portapapeles
+        function copyCoordinates(lat, lng) {
+            const coordinates = `${lat}, ${lng}`;
+            
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(coordinates)
+                    .then(() => {
+                        showNotification("Coordenadas copiadas al portapapeles: " + coordinates, "success");
+                    })
+                    .catch(err => {
+                        console.error('Error al copiar al portapapeles:', err);
+                        showNotification("Error al copiar coordenadas", "error");
+                    });
+            } else {
+                // Fallback para navegadores que no soportan clipboard API
+                const textArea = document.createElement('textarea');
+                textArea.value = coordinates;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showNotification("Coordenadas copiadas al portapapeles: " + coordinates, "success");
+            }
+        }
+        
+        // Filtrar datos
+        function filterData() {
+            const asesorFilter = getElement('asesorFilter');
+            const grupoFilter = getElement('grupoFilter');
+            const nombreFilter = getElement('nombreFilter');
+            
+            if (!asesorFilter || !grupoFilter || !nombreFilter) {
+                showNotification("Error: No se encontraron los campos de filtro", "error");
+                return;
+            }
+            
+            const asesorValue = asesorFilter.value;
+            const grupoValue = grupoFilter.value;
+            const nombreValue = nombreFilter.value.trim().toUpperCase();
+            
+            // Primero filtrar por asesor y grupo
+            filteredData = clientesData.filter(cliente => {
+                const matchesAsesor = !asesorValue || cliente.asesor === asesorValue;
+                const matchesGrupo = !grupoValue || cliente.grupo === grupoValue;
+                return matchesAsesor && matchesGrupo;
+            });
+            
+            // Luego filtrar por nombre si se ingresó algo
+            if (nombreValue) {
+                filteredData = filteredData.filter(cliente => {
+                    return cliente.nombre.toUpperCase().includes(nombreValue);
+                });
+            }
+            
+            renderTable(filteredData);
+            updateFilterInfo();
+        }
+        
+        // Limpiar filtros
+        function clearFilters() {
+            const asesorFilter = getElement('asesorFilter');
+            const grupoFilter = getElement('grupoFilter');
+            const nombreFilter = getElement('nombreFilter');
+            
+            if (asesorFilter) asesorFilter.value = '';
+            if (grupoFilter) grupoFilter.value = '';
+            if (nombreFilter) nombreFilter.value = '';
+            
+            // Actualizar las opciones de grupo para mostrar todos
+            updateGrupoOptions('');
+            
+            filteredData = clientesData;
+            renderTable(filteredData);
+            updateFilterInfo();
+        }
+        
+        // Actualizar información de filtros
+        function updateFilterInfo() {
+            const el = getElement('filterInfo');
+            const asesorFilter = getElement('asesorFilter');
+            const grupoFilter = getElement('grupoFilter');
+            const nombreFilter = getElement('nombreFilter');
+            
+            if (!el || !asesorFilter || !grupoFilter || !nombreFilter) return;
+            
+            const asesorValue = asesorFilter.value;
+            const grupoValue = grupoFilter.value;
+            const nombreValue = nombreFilter.value.trim();
+            
+            let infoText = `Mostrando ${filteredData.length} registros`;
+            
+            if (asesorValue && grupoValue && nombreValue) {
+                infoText += ` de asesor <strong>${asesorValue}</strong>, grupo <strong>${grupoValue}</strong> y nombre que contiene <strong>${nombreValue}</strong>`;
+            } else if (asesorValue && grupoValue) {
+                infoText += ` de asesor <strong>${asesorValue}</strong> y grupo <strong>${grupoValue}</strong>`;
+            } else if (asesorValue && nombreValue) {
+                infoText += ` de asesor <strong>${asesorValue}</strong> y nombre que contiene <strong>${nombreValue}</strong>`;
+            } else if (grupoValue && nombreValue) {
+                infoText += ` de grupo <strong>${grupoValue}</strong> y nombre que contiene <strong>${nombreValue}</strong>`;
+            } else if (asesorValue) {
+                infoText += ` de asesor <strong>${asesorValue}</strong>`;
+            } else if (grupoValue) {
+                infoText += ` de grupo <strong>${grupoValue}</strong>`;
+            } else if (nombreValue) {
+                infoText += ` con nombre que contiene <strong>${nombreValue}</strong>`;
+            }
+            
+            el.innerHTML = infoText;
+        }
+        
+        // Función para obtener mensajes de error más amigables
+        function getErrorMessage(error) {
+            if (!error) return "Error desconocido";
+            
+            if (error.message) {
+                // Errores comunes de Firebase
+                if (error.message.includes("permission-denied")) {
+                    return "No tiene permisos para realizar esta operación";
+                }
+                if (error.message.includes("unavailable")) {
+                    return "El servicio no está disponible en este momento";
+                }
+                if (error.message.includes("network")) {
+                    return "Error de conexión. Verifique su conexión a internet";
+                }
+                if (error.message.includes("not-found")) {
+                    return "El recurso solicitado no existe";
+                }
+                if (error.message.includes("already-exists")) {
+                    return "El registro ya existe";
+                }
+                if (error.message.includes("invalid-argument")) {
+                    return "Datos inválidos. Verifique la información ingresada";
+                }
+                if (error.message.includes("deadline-exceeded")) {
+                    return "Tiempo de espera agotado. Intente nuevamente";
+                }
+                
+                // Errores de JavaScript comunes
+                if (error.message.includes("Cannot set properties of null")) {
+                    return "Error al cargar la página. Por favor, recargue e intente nuevamente";
+                }
+                if (error.message.includes("is not defined")) {
+                    return "Error en la aplicación. Contacte al administrador";
+                }
+                
+                return error.message;
+            }
+            
+            return "Error desconocido al procesar la solicitud";
+        }
+        
+        // Eventos al cargar
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+        });
+    </script>
+</body>
+</html>
